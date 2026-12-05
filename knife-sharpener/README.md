@@ -24,8 +24,8 @@ How it comes apart (there is an [interactive version](viewer/) with a slider):
 | Size | base 157 x 254 mm, 317 mm tall; the knife and guide rod reach beyond the base |
 | Sharpening angle | 12 to 35 degrees per side |
 | Knife | sized for an 8 inch chef's knife, about 335 mm overall; see "Other knives" below |
-| Stones | 6 x 1 inch format, 150 to 165 mm long, up to 26 mm wide, 5 to 12 mm thick in total |
-| Printed parts | 16 part types, 17 pieces, roughly 500 g of filament |
+| Stones | 6 x 1 inch format, 150 to 165 mm long, up to 26 mm wide, 5 to 12 mm thick in total; bare budget plates go on a printed carrier |
+| Printed parts | 17 part types, roughly 500 g of filament, plus one 13 g carrier per budget plate |
 | Printer | any bed of 220 x 220 mm or larger |
 | Supports | none |
 
@@ -40,8 +40,15 @@ How it comes apart (there is an [interactive version](viewer/) with a slider):
   the tip so that shallow angles clear them.
 - **Flip.** The clamp turns on an M8 axle in two 608 bearings. The axle lies in
   the mid-plane of the blade, so after the half turn the edge is back in the
-  same place and the angle does not change. A knob underneath drives a screw
-  into a V notch on the clamp flange and locks it at either position.
+  same place and the angle does not change. A spring index plunger on the
+  side of the tower pushes a steel pin into a slot in the rim of the clamp
+  flange.
+- **Zero stops.** In each slot, one steel set screw bears on the pin from
+  above and one from below. Together they hold the clamp in both directions,
+  and they set exactly where it stops. Each side of the blade has its own
+  pair of screws, so each side can be levelled on its own. One turn of a set
+  screw moves the clamp about 4 degrees, and the pair can trim it by up to
+  2.5 degrees either way.
 - **Angle.** The pivot sits on a carriage that slides up a column made of an
   8 mm steel rod and an M8 threaded rod. The carriage rests on an orange
   knurled wheel threaded onto the M8 rod, so turning the wheel raises or
@@ -49,13 +56,19 @@ How it comes apart (there is an [interactive version](viewer/) with a slider):
 - **Pivot.** A fork turns on a vertical bolt (side to side), and a sleeve turns
   in the fork on two short bolts (up and down). The guide rod slides through
   two LM8UU linear bearings in the sleeve. The guide rod's axis passes through
-  both pivot axes.
+  both pivot axes. The two pitch screws run in brass heat-set inserts, so
+  they can be adjusted again and again without wearing out the plastic
+  threads. The jaw levelling screw has an insert for the same reason.
 - **Stone holder.** The stone lies in a channel under the rod. A fixed stop at
   the front and a sliding stop at the back hold it by its ends, and an M4
   thumbscrew pushes the sliding stop. A collar at the back of the rod keeps it
-  from pulling out of the pivot.
+  from pulling out of the pivot. Bare budget plates are taped to a printed
+  carrier that stands in for an aluminum blank; see [SHOPPING.md](SHOPPING.md).
 
 ## What to buy
+
+[SHOPPING.md](SHOPPING.md) has links and prices for everything below,
+including the budget stone options.
 
 ### Hardware
 
@@ -68,11 +81,14 @@ How it comes apart (there is an [interactive version](viewer/) with a slider):
 | M8 x 50 hex bolt and 2 washers | 1 | Clamp axle |
 | 608 bearing (22 x 8 x 7 mm) | 2 | Clamp axle |
 | LM8UU linear bearing | 2 | Pivot sleeve |
+| Spring index plunger, M8 x 1, 4 mm pin, lock-out, with lock nut (JW Winco GN 817-4-6-M8X1-CK) | 1 | Clamp index |
+| M8 x 1 fine-pitch nut | 1 | Holds the plunger in the tower |
+| M5 heat-set insert, short (5.8 mm long) | 3 | Pitch screws (2), levelling screw (1) |
+| M5 x 8 set screw | 4 | Zero stops |
 | M5 x 20 button head screw and nut | 2 | Jaw clamp screws |
 | M5 x 10 set screw | 1 | Jaw levelling screw |
-| M5 x 16 socket head screw | 2 | Pitch axis |
+| M5 x 12 socket head screw | 2 | Pitch axis |
 | M5 x 25 socket head screw and nyloc nut | 1 | Yaw axis |
-| M5 x 45 hex bolt and nut | 1 | Clamp index lock, in a knob |
 | M5 x 12 hex bolt and nut | 1 | Carriage lock, in a knob |
 | M5 x 12 socket head screw | 4 | Tower to base |
 | M5 x 10 socket head screw and nut | 2 | Base joint |
@@ -83,19 +99,22 @@ How it comes apart (there is an [interactive version](viewer/) with a slider):
 
 The 8 mm rods are the smooth rods sold for 3D printers and are usually
 listed by length. Rods, LM8UU bearings and 608 bearings are cheap in
-multi-packs. The screws that go into plain holes thread straight into the
-plastic, so the only nuts are the ones listed.
+multi-packs. The tower screws thread straight into the plastic. Everything
+that gets adjusted or turns uses a nut, an insert or the plunger's own
+thread.
 
-A metric hex key set covers every screw. Some thin leather or rubber glued
-to the jaw faces protects the finish on the knife and adds grip.
+A metric hex key set covers every screw, and a soldering iron sets the
+inserts. Some thin leather or rubber glued to the jaw faces protects the
+finish on the knife and adds grip.
 
 ### Stones
 
 The holder takes the 6 x 1 inch format used by Hapstone, TSPROF and Edge Pro:
 a 150 x 25 mm stone, usually on a 160 x 25 mm aluminum blank. Generic diamond
 plates sold for the Ruixin systems also fit, but they are often 20 mm wide.
-Center a narrow plate in the 26.5 mm channel with a strip of tape or card down
-each side.
+Most budget plates are bare 2 mm steel with no blank. Tape them to the
+printed `stone_carrier`, which centers a 20 mm wide plate, or to a piece of
+1 x 1/4 inch aluminum flat bar.
 
 Suggested grits for kitchen and pocket knives, including harder steels:
 
@@ -105,21 +124,17 @@ Suggested grits for kitchen and pocket knives, including harder steels:
 | about 400 | Normal sharpening of a dull knife |
 | about 800 to 1000 | Finishing. Finer than about 1200 adds little for kitchen use |
 
-Three ways to buy them, from cheapest to best. Prices were seen in late 2026
-search results and change often:
+The cheapest workable route is a set of plates sold as replacements for the
+Ruixin RX-008 sharpener. A 240 / 600 / 1000 set runs about $15, which is $2
+to $5 a plate, mounted on printed carriers. Hapstone Start stones (about $30
+each) and Venev bonded stones (a six-stone set costs about $440) are the
+upgrades. [SHOPPING.md](SHOPPING.md) has the links, and explains why Harbor
+Freight's diamond hones do not fit.
 
-1. **Generic electroplated diamond plate set** (often listed as Ruixin
-   RX-008 replacement stones, around 80 to 3000 grit). Probably $15 to $35 on
-   Amazon or AliExpress; I could not confirm a price. Fine for trying the
-   sharpener out. Reviews say the plating wears fast.
-2. **Hapstone Start electroplated diamond stones**, 150 x 25 mm. About $30 per
-   stone, and sets around $136 to $170. Listings disagree on which grits come
-   in a set, and the sets were mostly sold out.
-3. **Venev bonded diamond stones** (the Orion series, 6 x 1 inch). These are
-   the usual upgrade and last far longer than plated stones. The six-stone
-   boxed set is about $416 to $480, with Gritomatic around $440. I could not
-   see single-stone prices; my guess is roughly $60 to $90 each. A good
-   starting three is F240, F400 and F800.
+Full-size bench plates (for example 8 x 3 inch) are the wrong tool for a
+guided rod. They are too wide for the holder, and too heavy on the end of the
+rod to stroke with a light, even touch. Keep them for freehand work and for
+flattening the plates.
 
 Two more things are worth buying:
 
@@ -138,6 +153,8 @@ Two more things are worth buying:
 - Load each STL as it is. The orientation is already set and no part needs
   supports. The tower prints standing on its back face so that the bearing
   seats come out round.
+- Print `stone_carrier` recess-down on a smooth bed (glass or smooth PEI):
+  the bed side ends up under the plate, and its flatness is what matters.
 - Print `axle_spacer`, `knob` and `rod_collar` first. They are small and show
   whether the 8 mm and M5 fits suit your printer.
 
@@ -148,11 +165,14 @@ See [PARTS.md](PARTS.md) for the full print list.
 1. **Base.** Press a nut into the hex pocket under `base_rear` for the
    threaded rod. Lay `base_rear` over the lap at the back of `base_front` and
    join them with two M5 x 10 screws, heads on top and nuts underneath.
-2. **Tower.** Press the two 608 bearings into the tower, one in each face. Set
+2. **Inserts.** With a soldering iron, press a heat-set insert into each side
+   of `rod_sleeve` and one into the hole at the back of `clamp_jaw`, from the
+   top. Let them cool before threading anything in.
+3. **Tower.** Press the two 608 bearings into the tower, one in each face. Set
    the tower foot in its pocket in the base and screw it down from underneath
    with four M5 x 12 screws.
-3. **Clamp.**
-   - Slide an M8 nut into the side slot of `clamp_body` and drop the two M5 nuts
+4. **Clamp.**
+   - Drop an M8 nut into the slot in the top of the `clamp_body` flange, and the two M5 nuts
      into the hex pockets under the lower jaw.
    - Put a washer on the M8 x 50 bolt and push it through the tower from the
      back, through the rear bearing, the `axle_spacer` and the front bearing.
@@ -160,26 +180,30 @@ See [PARTS.md](PARTS.md) for the full print list.
      bolt into the flange nut. Tighten until the clamp turns smoothly with no
      play.
    - Fit the top jaw with the two button-head screws and thread the levelling
-     set screw into it from the top.
-4. **Index lock.** Thread the M5 nut into the slot in the ear under the
-   flange. Push the M5 x 45 bolt into a `knob` and screw it up through the ear
-   into the bottom V notch.
-5. **Column.**
+     set screw into its insert.
+   - Thread the four M5 x 8 set screws into the flange rim, two above and two
+     below the plunger slots, until they just reach the slots.
+5. **Index plunger.** Drop the M8 x 1 nut into the slot in the top of the
+   tower ear. Screw the plunger into the ear from outside, through that nut,
+   until its thread end is flush with the inner face of the ear (the face
+   toward the flange). Lock it there with the plunger's own lock nut.
+6. **Column.**
    - Press the 300 mm steel rod into the base socket until it stands on the
      board.
    - Screw the threaded rod into the captive nut. Run the `height_knob`, with an
      M8 nut pressed into its pocket, down the threaded rod.
    - Slide the `carriage` over both rods and fit the carriage lock: a nut in the
-     slot, and the M5 x 12 bolt in the second `knob`.
+     slot, and the M5 x 12 bolt in the `knob`.
    - Fit `column_cap` over both rod tops and put a nut on top of the threaded
      rod.
-6. **Pivot.**
+7. **Pivot.**
    - Press the two LM8UU bearings into `rod_sleeve`.
    - Bolt the `fork` to the end of the carriage arm with the M5 x 25 screw. The
      screw head goes in the recess inside the fork, and the nyloc nut goes
      under the arm. Tighten it until the fork turns without play.
-   - Hang the sleeve between the fork ears on the two M5 x 16 screws.
-7. **Guide rod.**
+   - Hang the sleeve between the fork ears on the two M5 x 12 screws, which
+     run into the inserts. Snug them so the sleeve swings freely without play.
+8. **Guide rod.**
    - Slide the `stone_holder` onto the 600 mm rod and lock it with two M4 set
      screws.
    - Glue the `handle` onto the front end of the rod.
@@ -196,6 +220,27 @@ systems. You press down on the stone in front of the clamp, which would tip
 an unmounted base forward. A board of about 300 x 400 mm under the base also
 keeps the column and clamp square to each other.
 
+## Setting the zero stops (once)
+
+Do this once after assembly, and again if the clamp ever gets knocked.
+
+1. Put the angle gauge on the board or base and zero it, with its long edge
+   running along X (the length of the knife).
+2. With the plunger pin in its slot, lay the gauge on the bottom jaw (or on a
+   clamped knife), again with its long edge along the blade. It reads how far
+   that side tilts from tip to heel.
+3. Loosen one set screw above the pin and tighten the one below, or the
+   reverse, until the gauge reads 0.0. Work in eighth turns: a full turn is
+   about 4 degrees. Finish with both screws snug on the pin, so it slides in
+   without play.
+4. Pull the plunger, turn the clamp half a turn, let the pin drop into the
+   other slot, and level that side with its own pair of screws.
+
+The stops level the blade along its length, which keeps the angle the same
+at heel and tip on both sides. A tilt across the blade (spine higher than
+the edge) comes from the jaw face itself, and no stop can correct it. That
+is why step 2 of "Using it" zeroes the gauge on the blade each time.
+
 ## Using it
 
 1. **Clamp the knife.** Slide the blade between the jaws, spine against both
@@ -208,11 +253,13 @@ keeps the column and clamp square to each other.
    side is typical for thin Japanese blades and 18 to 20 for German ones.
 3. **Sharpen.** Work the stone along the edge from heel to tip until you raise
    a burr along the whole length on the far side.
-4. **Flip.** Lift the guide rod so it rests up and out of the way. Back off
-   the index knob about five turns, until the screw clears the notch. Turn the clamp half a turn so that the tip goes
-   **down** and under, and the handle goes up and over the top. The handle side
-   is too long to pass under the clamp. Retighten the knob into the notch and
-   sharpen the second side at the same height setting.
+4. **Flip.** Lift the guide rod so it rests up and out of the way. Pull the
+   plunger knob out and give it a quarter turn so it stays out (the lock-out).
+   Turn the clamp half a turn so that the tip goes **down** and under, and the
+   handle goes up and over the top. The handle side is too long to pass under
+   the clamp. Turn the knob back to release the pin. Rock the clamp gently
+   until the pin snaps into the slot, then sharpen the second side at the
+   same height setting.
 
 The pivot is fixed, so the angle drops slightly toward the heel, where the
 edge is farther from the pivot. At a 20 degree setting in the middle of the
@@ -252,7 +299,9 @@ these checks fail:
 - the guide rod is long enough in every one of those positions, and the
   carriage stays within its travel;
 - the clamp, with the knife in it, turns its half turn without hitting
-  anything.
+  anything;
+- in both clamp positions the plunger pin is held by a stop screw above and
+  one below, and the jaw face is level.
 
 The renders work the same way as in the [holy-shotgun](../holy-shotgun/)
 project. They open the viewer in a headless browser, which needs
@@ -272,6 +321,9 @@ Parameters worth knowing about, all at the top of `model.py`:
 | `STONE_L`, `STONE_W`, `STONE_T` | 160, 25, 7 | Stone used for the clearance checks |
 | `CHANNEL_HALF_W` | 13.25 | Half the width of the stone channel |
 | `EDGE_Y` | 81 | Where the checks assume the edge is, 20 mm proud of the jaws |
+| `PLUNGER_*`, `STOP_X` | GN 817-4-6 | Plunger thread length, pin size and stroke, and where the stop screws bear on the pin. Change them for a different plunger |
+| `INSERT_R`, `INSERT_L` | 3.2, 7 | Heat-set insert hole: 6.4 mm across, 7 mm deep |
+| `PLATE_L`, `PLATE_W`, `PLATE_THK` | 150, 20, 2 | Bare plate the printed carrier is cut for |
 
 ## What has and has not been checked
 
@@ -279,6 +331,9 @@ Checked by the build: everything in the list above.
 
 Not checked: the parts have not been run through a slicer or printed, and the
 sharpener has not been assembled. Fits depend on the printer, so treat the
-clearances as a starting point. Clamp stiffness is the part most likely to
+clearances as a starting point. The plunger dimensions come from the
+JW Winco catalog table and have not been checked against a real part. Measure
+yours, and adjust `PLUNGER_THREAD_L` and `PLUNGER_STROKE` if they differ.
+Clamp stiffness is the part most likely to
 need work. The jaws are printed plastic, so tighten the clamp screws firmly
 but not hard. Reprint the jaws thicker (`JAW_T`) if they flex.

@@ -66,6 +66,8 @@ M8_CLEAR_R = 4.2
 M8_NUT_AF = 13.1
 M5_CLEAR_R = 2.65
 M5_TAP_R = 2.1          # 4.2 mm pilot: M5 screws thread straight into the plastic
+INSERT_R = 3.2          # M5 heat-set insert: 6.4 mm hole
+INSERT_L = 7.0          # and its depth, for a 5.8 mm short insert with room below it
 M5_NUT_AF = 8.1
 M5_HEAD_AF = 8.1        # hex-head M5 bolts sit in the knobs
 M4_TAP_R = 1.65         # 3.3 mm pilot for M4 set screws and the stone thumbscrew
@@ -92,14 +94,27 @@ CLAMP_SCREW_X = 38.0
 CLAMP_SCREW_Y = 31.0     # the screws also act as the stop for the knife spine
 LEVEL_SCREW_Y = 20.0
 NUT_Y = (FLANGE_Y0 + FLANGE_Y1) / 2
-NOTCH_DEPTH = 3.5
+# Index plunger and zero stops.  A spring plunger on the side of the tower
+# (JW Winco GN 817-4-6-M8X1-CK: M8 x 1 thread 16 mm long, 4 mm pin, 6 mm
+# stroke, 16 mm knob, lock-out, lock nut) pushes its pin along -X into a slot
+# in the rim of the clamp flange.  Two set screws, above and below the pin,
+# decide exactly where the clamp stops: they are the zero adjustment.  The
+# flange has a slot on each side, one for each face of the blade.
+PLUNGER_Y = 6.8
+PLUNGER_PIN_R = 2.0
+PLUNGER_STROKE = 6.0
+PLUNGER_THREAD_L = 16.0
+PLUNGER_X0 = FLANGE_R + 0.5        # pin tip when retracted, clear of the turning flange
+STOP_X = 11.0                      # set screws bear on the pin this far from the axle
+STOP_SLOT = 2.5                    # half-size of the slot round the pin
+EAR_X1 = PLUNGER_X0 + PLUNGER_THREAD_L - 4.0     # the plunger's lock nut sits on the outer face
+EAR_Z0, EAR_Z1 = Z_AX - 9.0, Z_AX + 9.0
 
 # Tower that carries the clamp bearings.
 TOWER_Y0, TOWER_Y1 = -37.0, 0.0
 TOWER_HALF_X = 16.0     # the top is kept low so shallow angles clear it
 BASE_T = 10.0
 FOOT_Z0 = BASE_T - 4.0   # the tower foot sits in a 4 mm pocket in the base
-EAR_Z0, EAR_Z1 = 92.0, Z_AX - FLANGE_R - 2.5
 
 # Knife used for the assembly and the clearance checks: an 8 inch chef's knife.
 KNIFE_BLADE_X0, KNIFE_TIP_X = -105.0, 100.0
@@ -129,7 +144,13 @@ EAR_OUT = EAR_IN + 6.0
 # Guide rod and stone holder, in the rod's own frame: X along the rod toward
 # the handle, origin at the rod's front end, Z up from the rod axis.
 ROD_LEN = 600.0
-STONE_L, STONE_W, STONE_T = 160.0, 25.0, 7.0   # 150 x 25 stone on a 160 x 25 blank
+STONE_L, STONE_W, STONE_T = 160.0, 25.0, 7.0   # 160 x 25 blank and stone, 7 mm in all
+# Budget diamond plates are bare 2 mm steel, 150 x 20 or 150 x 25 mm.  The
+# printed carrier stands in for an aluminium blank: the plate is taped into a
+# shallow recess that centres a 20 mm plate.
+PLATE_L, PLATE_W, PLATE_THK = 150.0, 20.0, 2.0
+CARRIER_RECESS = 0.6
+CARRIER_T = STONE_T - PLATE_THK + CARRIER_RECESS
 PLATE_TOP = -7.0
 PLATE_T = 5.0
 PLATE_BOT = PLATE_TOP - PLATE_T                 # the back of the stone rests here
@@ -296,15 +317,19 @@ def tower():
     t = box(-TOWER_HALF_X, TOWER_HALF_X, TOWER_Y0, TOWER_Y1, FOOT_Z0, Z_AX)
     t += ycyl(TOWER_HALF_X, TOWER_Y0, TOWER_Y1, z=Z_AX)
     t += box(-26, 26, TOWER_Y0, 6, FOOT_Z0, 18)                     # foot
-    t += box(-11, 11, -1, FLANGE_Y1 - 0.5, EAR_Z0, EAR_Z1)            # ear for the index lock
+    # Ear for the index plunger, full depth so it prints without support.
+    t += box(TOWER_HALF_X - 2, EAR_X1, TOWER_Y0, 1.2, EAR_Z0, EAR_Z1)
+    t += box(PLUNGER_X0, EAR_X1, TOWER_Y0, PLUNGER_Y + 6.5, EAR_Z0, EAR_Z1)
     # Bearing seats, one in each face, with a shoulder between them.
     t -= ycyl(BEARING_R + 0.05, -BEARING_W, 1, z=Z_AX)
     t -= ycyl(BEARING_R + 0.05, TOWER_Y0 - 1, TOWER_Y0 + BEARING_W, z=Z_AX)
     t -= ycyl(7.0, TOWER_Y0 + 1, -1, z=Z_AX)
-    # Index lock: a screw from below into the V notches on the clamp flange.
-    t -= zcyl(M5_CLEAR_R, EAR_Z0 - 1, EAR_Z1 + 1, 0, NUT_Y)
-    t -= hex_z(M5_NUT_AF, 99.0, 103.3, 0, NUT_Y)
-    t -= box(0, 15, NUT_Y - M5_NUT_AF / 2, NUT_Y + M5_NUT_AF / 2, 99.0, 103.3)
+    # Plunger: through hole, and an M8 x 1 nut dropped into a slot from the top.
+    t -= xcyl(4.1, PLUNGER_X0 - 1, EAR_X1 + 1, PLUNGER_Y, Z_AX)
+    nut_x = PLUNGER_X0 + 3.0
+    t -= prism_yz(Pos(PLUNGER_Y, Z_AX) * RegularPolygon(M8_NUT_AF / 2, 6, major_radius=False, rotation=30),
+                  nut_x, nut_x + 6.8)
+    t -= box(nut_x, nut_x + 6.8, PLUNGER_Y - M8_NUT_AF / 2, PLUNGER_Y + M8_NUT_AF / 2, Z_AX, EAR_Z1 + 1)
     for x, y in TOWER_SCREWS:
         t -= zcyl(M5_TAP_R, FOOT_Z0 - 1, FOOT_Z0 + 11, x, y)
     return t
@@ -329,13 +354,24 @@ def axle_bolt():
     return b
 
 
-def index_screw():
-    """M5 x 45 hex bolt in a knob, its tip in the bottom notch of the flange."""
-    tip = Z_AX - FLANGE_R + 0.5
-    return zcyl(M5_TAP_R - 0.05, KNOB_TOP_INDEX, tip, 0, NUT_Y) + zcyl(3.99, KNOB_TOP_INDEX - 3.5, KNOB_TOP_INDEX, 0, NUT_Y)
+def index_plunger():
+    """The spring plunger, pin pushed in.  Pin, thread, lock nut, hex collar and knob."""
+    y, z = PLUNGER_Y, Z_AX
+    tip = PLUNGER_X0 - PLUNGER_STROKE
+    p = xcyl(PLUNGER_PIN_R, tip, PLUNGER_X0, y, z)
+    p += xcyl(3.99, PLUNGER_X0, PLUNGER_X0 + PLUNGER_THREAD_L, y, z)
+    p += xcyl(7.0, EAR_X1, EAR_X1 + 4.0, y, z)                               # lock nut
+    p += xcyl(5.5, PLUNGER_X0 + PLUNGER_THREAD_L, PLUNGER_X0 + PLUNGER_THREAD_L + 5.0, y, z)
+    k0 = PLUNGER_X0 + PLUNGER_THREAD_L + 5.0
+    return p + xcyl(8.0, k0, k0 + 14.0, y, z)
 
 
-KNOB_TOP_INDEX = 72.0    # below the circle the jaws sweep when the clamp turns
+def stop_screw(sx, sz):
+    """M5 x 8 set screw in the flange rim, its tip resting on the plunger pin."""
+    rim = math.sqrt(FLANGE_R ** 2 - STOP_X ** 2)
+    z_tip = Z_AX + sz * PLUNGER_PIN_R
+    z_out = Z_AX + sz * (rim - 0.3)
+    return zcyl(M5_TAP_R - 0.05, *sorted((z_tip, z_out)), sx * STOP_X, PLUNGER_Y)
 
 # --------------------------------------------------------------------------
 # Knife clamp (modelled at flip angle 0)
@@ -375,12 +411,12 @@ def clamp_body():
     c -= ycyl(M8_CLEAR_R, FLANGE_Y0 - 1, FLANGE_Y1 - 0.5, z=Z_AX)
     nut = RegularPolygon(M8_NUT_AF / 2 + 0.1, 6, major_radius=False)
     c -= prism_xz(Pos(0, Z_AX) * nut, NUT_Y - 3.4, NUT_Y + 3.4)
-    c -= box(0, FLANGE_R + 1, NUT_Y - 3.4, NUT_Y + 3.4, Z_AX - M8_NUT_AF / 2 - 0.1, Z_AX + M8_NUT_AF / 2 + 0.1)
-    # V notches top and bottom: the index screw drops into whichever is underneath.
-    for s in (1, -1):
-        rim = Z_AX + s * (FLANGE_R + 0.5)
-        v = poly((-NOTCH_DEPTH - 0.5, rim), (NOTCH_DEPTH + 0.5, rim), (0, rim - s * (NOTCH_DEPTH + 0.5)))
-        c -= prism_xz(v, FLANGE_Y0 - 1, FLANGE_Y1 + 0.1)
+    c -= box(-M8_NUT_AF / 2 - 0.1, M8_NUT_AF / 2 + 0.1, NUT_Y - 3.4, NUT_Y + 3.4, Z_AX, Z_AX + FLANGE_R + 1)
+    # A slot for the plunger pin on each side of the rim, with a stop screw above and below it.
+    for sx in (1, -1):
+        x0, x1 = sorted((sx * (PLUNGER_X0 - PLUNGER_STROKE - 0.5), sx * (FLANGE_R + 1)))
+        c -= box(x0, x1, PLUNGER_Y - STOP_SLOT, PLUNGER_Y + STOP_SLOT, Z_AX - STOP_SLOT, Z_AX + STOP_SLOT)
+        c -= zcyl(M5_TAP_R, Z_AX - FLANGE_R - 1, Z_AX + FLANGE_R + 1, sx * STOP_X, PLUNGER_Y)
     for x in (-CLAMP_SCREW_X, CLAMP_SCREW_X):
         c -= zcyl(M5_CLEAR_R, JAW_LO - JAW_T - 1, JAW_LO + 1, x, CLAMP_SCREW_Y)
         c -= hex_z(M5_NUT_AF, JAW_LO - JAW_T - 1, JAW_LO - JAW_T + 4.2, x, CLAMP_SCREW_Y, rotation=30)
@@ -394,7 +430,7 @@ def clamp_jaw():
     j = prism_yz(prof, -JAW_HALF_X, JAW_HALF_X)
     for x in (-CLAMP_SCREW_X, CLAMP_SCREW_X):
         j -= zcyl(M5_CLEAR_R, JAW_HI - 1, JAW_HI + JAW_T + 1, x, CLAMP_SCREW_Y)
-    j -= zcyl(M5_TAP_R, JAW_HI - 1, JAW_HI + JAW_T + 1, 0, LEVEL_SCREW_Y)
+    j -= zcyl(INSERT_R, JAW_HI - 1, JAW_HI + JAW_T + 1, 0, LEVEL_SCREW_Y)     # heat-set insert
     return j - jaw_corner_cuts(JAW_HI - 0.5, JAW_HI + JAW_T + 1) - jaw_end_chamfers(JAW_HI + JAW_T, 1)
 
 
@@ -406,7 +442,7 @@ def clamp_screw():
 
 def level_screw():
     """M5 x 10 set screw: its tip rests on the lower jaw."""
-    return zcyl(M5_TAP_R - 0.05, JAW_LO, JAW_LO + 10.0, 0, LEVEL_SCREW_Y)
+    return zcyl(2.45, JAW_LO, JAW_LO + 10.0, 0, LEVEL_SCREW_Y)
 
 
 def knife():
@@ -510,10 +546,20 @@ def rod_sleeve():
     s -= xcyl(4.5, -SLEEVE_HALF_L - 1, SLEEVE_HALF_L + 1)
     s -= xcyl(LM8_R + 0.1, SLEEVE_HALF_L - LM8_LEN, SLEEVE_HALF_L + 1)
     s -= xcyl(LM8_R + 0.1, -SLEEVE_HALF_L - 1, -SLEEVE_HALF_L + LM8_LEN)
-    for sgn in (1, -1):
-        y0, y1 = sorted((sgn * 5.5, sgn * (SLEEVE_HALF_W + 1)))
-        s -= ycyl(M5_TAP_R, y0, y1)
+    for sgn in (1, -1):                                  # heat-set inserts for the pitch screws
+        y0, y1 = sorted((sgn * (SLEEVE_HALF_W - INSERT_L), sgn * (SLEEVE_HALF_W + 1)))
+        s -= ycyl(INSERT_R, y0, y1)
     return s
+
+
+def _insert_z():
+    """M5 heat-set insert, 5.8 mm long, top face at Z=0 and body along +Z."""
+    return zcyl(INSERT_R, 0, 5.8) - zcyl(2.5, -1, 7)
+
+
+def heat_insert():
+    """Insert in the +Y face of the sleeve."""
+    return Pos(0, SLEEVE_HALF_W, 0) * Rot(90, 0, 0) * _insert_z()
 
 
 def linear_bearing(x0):
@@ -521,9 +567,9 @@ def linear_bearing(x0):
 
 
 def pitch_bolt(sign):
-    """M5 x 16 socket head through the fork ear into the sleeve."""
+    """M5 x 12 socket head through the fork ear into a heat-set insert in the sleeve."""
     y_head = sign * EAR_OUT
-    shank = ycyl(M5_TAP_R - 0.05, *sorted((sign * 6.5, y_head)))
+    shank = ycyl(2.45, *sorted((y_head - sign * 12.0, y_head)))
     head = ycyl(4.25, *sorted((y_head, y_head + sign * 5.0)))
     return shank + head
 
@@ -567,10 +613,21 @@ def thumbscrew():
     return xcyl(M4_TAP_R - 0.05, HOLDER_X0, x_tip, 0, THUMB_Z) + xcyl(3.5, HOLDER_X0 - 4.0, HOLDER_X0, 0, THUMB_Z)
 
 
+def stone_carrier():
+    """Printed blank for bare diamond plates: 160 x 25 mm, with a recess for a 150 x 20 mm plate."""
+    c = box(STONE_X0, STONE_X1, -STONE_W / 2, STONE_W / 2, PLATE_BOT - CARRIER_T, PLATE_BOT)
+    xm = (STONE_X0 + STONE_X1) / 2
+    face = PLATE_BOT - CARRIER_T
+    c -= box(xm - PLATE_L / 2 - 0.3, xm + PLATE_L / 2 + 0.3, -PLATE_W / 2 - 0.3, PLATE_W / 2 + 0.3,
+             face - 1, face + CARRIER_RECESS)
+    return c
+
+
 def stone():
-    """A 150 x 25 mm diamond plate on a 160 x 25 mm aluminium blank.  Not printed."""
-    s = box(STONE_X0, STONE_X1, -STONE_W / 2, STONE_W / 2, PLATE_BOT - STONE_T, PLATE_BOT)
-    return s
+    """A bare 150 x 20 x 2 mm electroplated diamond plate.  Not printed."""
+    xm = (STONE_X0 + STONE_X1) / 2
+    top = PLATE_BOT - CARRIER_T + CARRIER_RECESS
+    return box(xm - PLATE_L / 2, xm + PLATE_L / 2, -PLATE_W / 2, PLATE_W / 2, top - PLATE_THK, top)
 
 
 def handle():
@@ -692,7 +749,6 @@ class KitPart:
 
 def build_parts():
     hw = dict(color=HARDWARE, filament="hardware", printed=False)
-    knob_index = Pos(0, NUT_Y, KNOB_TOP_INDEX)
     knob_lock = Pos(COL_X + 12.5, SMOOTH_Y, CARRIAGE_LOCK_Z) * Rot(0, -90, 0)
     parts = [
         KitPart("base_front", base_front(), "base", notes="Flat.", explode=(0, 0, -60)),
@@ -720,19 +776,21 @@ def build_parts():
                 notes="Flat end on the bed.", explode=(0, 110, 0)),
         KitPart("rod_collar", rod_collar(), "rod", X_DOWN, ORANGE, "orange",
                 notes="On end.", explode=(0, -60, 20)),
-        KitPart("knob", knob(), "tower", AS_IS, ORANGE, "orange", local=[knob_index, knob_lock],
-                groups=["tower", "carriage"], explode=[(0, 0, -45), (45, 0, 0)],
-                notes="Flat, hex pocket up. Print 2."),
+        KitPart("knob", knob(), "carriage", AS_IS, ORANGE, "orange", local=[knob_lock],
+                explode=(45, 0, 0), notes="Flat, hex pocket up."),
         # Hardware, shown in the assembly and used by the clearance checks.
         KitPart("guide_rod", guide_rod(), "rod", **{**hw, "color": STEEL}, explode=(0, 0, 0),
                 notes="8 mm steel rod, 500 mm."),
-        KitPart("stone", stone(), "rod", **{**hw, "color": STONE_COL}, explode=(0, 60, -95),
-                notes="150 x 25 mm diamond plate on a 160 x 25 mm blank."),
+        KitPart("stone_carrier", stone_carrier(), "rod", AS_IS, notes="Recess down on a smooth bed (glass or "
+                "smooth PEI) for the flattest face. Print one per plate.", explode=(0, 60, -85)),
+        KitPart("stone", stone(), "rod", **{**hw, "color": STONE_COL}, explode=(0, 60, -110),
+                notes="150 x 20 x 2 mm diamond plate, taped to a carrier. A plate on its own 160 x 25 mm "
+                      "aluminium blank needs no carrier."),
         KitPart("thumbscrew", thumbscrew(), "rod", **hw, explode=(0, 60, -40), notes="M4 x 20 socket head."),
         KitPart("linear_bearing", linear_bearing(SLEEVE_HALF_L - LM8_LEN), "sleeve", **hw,
                 local=[Location(), Rot(0, 0, 180)], explode=(0, -15, 60), notes="LM8UU. Buy 2."),
         KitPart("pitch_bolt", pitch_bolt(1), "sleeve", **hw, local=[Location(), Rot(0, 0, 180)],
-                explode=(0, -15, 25), notes="M5 x 16 socket head. Buy 2."),
+                explode=(0, -15, 25), notes="M5 x 12 socket head. Buy 2."),
         KitPart("yaw_bolt", yaw_bolt(), "carriage", **hw, explode=(0, -15, 25), notes="M5 x 25 socket head and a nyloc nut."),
         KitPart("lock_screw", carriage_lock_screw(), "carriage", **hw, explode=(45, 0, 0), notes="M5 x 12 hex bolt."),
         KitPart("smooth_rod", smooth_rod(), "base", **{**hw, "color": STEEL}, explode=(0, 0, 0),
@@ -742,9 +800,20 @@ def build_parts():
                 local=[Location(), Pos(0, TOWER_Y0 + BEARING_W, 0)], explode=[(0, -40, 30), (0, -80, 30)],
                 notes="608 bearing. Buy 2."),
         KitPart("axle_bolt", axle_bolt(), "tower", **hw, explode=(0, -110, 0), notes="M8 x 50 hex bolt, 2 washers."),
-        KitPart("index_screw", index_screw(), "tower", **hw, explode=(0, 0, -45), notes="M5 x 45 hex bolt."),
+        KitPart("index_plunger", index_plunger(), "tower", **{**hw, "color": ORANGE}, explode=(60, 0, 0),
+                notes="Spring index plunger, M8 x 1, 4 mm pin, with lock nut."),
+        KitPart("stop_screw", stop_screw(1, 1), "clamp", **hw,
+                local=[Location(),
+                       Pos(0, 0, Z_AX) * Rot(0, 180, 0) * Pos(0, 0, -Z_AX),                  # bottom, -X
+                       Pos(0, PLUNGER_Y, 0) * Rot(0, 0, 180) * Pos(0, -PLUNGER_Y, 0),        # top, -X
+                       Pos(0, PLUNGER_Y, Z_AX) * Rot(180, 0, 0) * Pos(0, -PLUNGER_Y, -Z_AX)],  # bottom, +X
+                explode=(0, 35, 0), notes="M5 x 8 set screw. Buy 4."),
         KitPart("clamp_screw", clamp_screw(), "clamp", **hw, local=[Location(), Pos(-2 * CLAMP_SCREW_X, 0, 0)],
                 explode=(0, 35, 80), notes="M5 x 20 button head and nut. Buy 2."),
+        KitPart("insert", heat_insert(), "sleeve", **{**hw, "color": (0.80, 0.62, 0.30)},
+                local=[Location(), Rot(0, 0, 180)], explode=(0, -15, 40), notes="M5 heat-set insert. Buy 3."),
+        KitPart("level_insert", Pos(0, LEVEL_SCREW_Y, JAW_HI + JAW_T) * Rot(180, 0, 0) * Pos(0, 0, 0) * _insert_z(),
+                "clamp", **{**hw, "color": (0.80, 0.62, 0.30)}, explode=(0, 35, 60), notes="M5 heat-set insert."),
         KitPart("level_screw", level_screw(), "clamp", **hw, explode=(0, 35, 80), notes="M5 x 10 set screw."),
         KitPart("knife", knife(), "clamp", **{**hw, "color": STEEL}, explode=(0, 120, 0),
                 notes="8 inch chef's knife, for reference."),

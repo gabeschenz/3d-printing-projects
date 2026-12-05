@@ -7,9 +7,9 @@ Plastic is a rough estimate at 4 walls and 30% infill.
 |---|---|---|---|---|---|---|
 | `stl/base_front.stl` | 1 | black | 124 x 159 | 10 | 85 | Flat. |
 | `stl/base_rear.stl` | 1 | black | 120 x 125 | 40 | 80 | Flat. |
-| `stl/tower.stl` | 1 | black | 52 x 140 | 52 | 106 | On its back face, bearing seats up. |
+| `stl/tower.stl` | 1 | black | 52 x 140 | 50 | 107 | On its back face, bearing seats up. |
 | `stl/axle_spacer.stl` | 1 | black | 12 x 12 | 23 | 1 | Upright. |
-| `stl/clamp_body.stl` | 1 | black | 110 x 27 | 59 | 20 | Standing on the back of the flange, jaw upright. Use PETG. |
+| `stl/clamp_body.stl` | 1 | black | 110 x 28 | 59 | 20 | Standing on the back of the flange, jaw upright. Use PETG. |
 | `stl/clamp_jaw.stl` | 1 | black | 110 x 45 | 7 | 16 | Flat face on the bed. Use PETG. |
 | `stl/column_cap.stl` | 1 | black | 24 x 52 | 16 | 11 | Top face on the bed. |
 | `stl/carriage.stl` | 1 | black | 104 x 74 | 54 | 62 | Upside down, arm on the bed. Use PETG. |
@@ -20,6 +20,7 @@ Plastic is a rough estimate at 4 walls and 30% infill.
 | `stl/stone_slider.stl` | 1 | orange | 8 x 26 | 4 | 1 | Flat. |
 | `stl/handle.stl` | 1 | orange | 38 x 38 | 36 | 17 | Flat end on the bed. |
 | `stl/rod_collar.stl` | 1 | orange | 22 x 22 | 12 | 2 | On end. |
-| `stl/knob.stl` | 2 | orange | 15 x 15 | 14 | 1 | Flat, hex pocket up. Print 2. |
+| `stl/knob.stl` | 1 | orange | 15 x 15 | 14 | 1 | Flat, hex pocket up. |
+| `stl/stone_carrier.stl` | 1 | black | 160 x 25 | 6 | 13 | Recess down on a smooth bed (glass or smooth PEI) for the flattest face. Print one per plate. |
 
-Estimated plastic in total: about 487 g.
+Estimated plastic in total: about 500 g.

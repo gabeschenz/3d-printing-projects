@@ -106,7 +106,7 @@ def _overlap(a, ba, b, bb, tol_mm3):
 
 # The stone touches the knife edge by design, and the clamp screws are meant to
 # bear on the knife spine, so those pairs are not clashes.
-EXPECTED_CONTACT = {frozenset(("stone", "knife"))}
+EXPECTED_CONTACT = {frozenset(("stone", "knife")), frozenset(("stone_carrier", "knife"))}
 
 
 def check_interference(parts, locs=None, moving=None, skip=(), tol_mm3=1.0):
@@ -161,13 +161,37 @@ def flip_check(parts):
     for angle in (30.0, 60.0, 90.0, 120.0, 150.0):
         locs, _, _ = model.pose(flip_deg=angle)
         for a, b, vol in check_interference(parts, locs, moving=model.CLAMP_GROUPS,
-                                            skip=("index_screw",) + RODS):
+                                            skip=("index_plunger",) + RODS):
             problems.append((angle, f"{a} / {b}: {vol:.1f} mm3"))
     return problems
 
 
+def zero_stop_check(parts):
+    """In both clamp positions the plunger pin must sit between a stop screw above and one below,
+    and the blade face must be level.  Returns a list of problems."""
+    by = {p.name: p for p in parts}
+    problems = []
+    for flip in (0.0, 180.0):
+        locs, _, _ = model.pose(flip_deg=flip)
+        pin = by["index_plunger"].place(locs)[0] * by["index_plunger"].solid
+        touching = []
+        for i, loc in enumerate(by["stop_screw"].place(locs)):
+            screw = loc * by["stop_screw"].solid
+            c = screw.center()
+            if c.X > 0 and pin.distance_to(screw) < 0.02:
+                touching.append(c.Z > model.Z_AX)
+        if sorted(touching) != [False, True]:
+            problems.append(f"clamp at {flip:.0f} deg: pin not held from both sides")
+        face = by["clamp_body"].place(locs)[0] * by["clamp_body"].solid
+        level = [f for f in face.faces() if f.geom_type.name == "PLANE" and abs(f.normal_at().Z) > 0.999999
+                 and abs(f.center().Z - model.Z_AX) < model.BLADE_T]
+        if not level:
+            problems.append(f"clamp at {flip:.0f} deg: blade face not level")
+    return problems
+
+
 # The guide rod and everything on it are lifted out of the way before flipping.
-RODS = ("guide_rod", "stone_holder", "stone", "stone_slider", "thumbscrew", "handle", "rod_collar")
+RODS = ("guide_rod", "stone_holder", "stone", "stone_carrier", "stone_slider", "thumbscrew", "handle", "rod_collar")
 
 
 def export_stls(parts):
@@ -353,7 +377,11 @@ def main():
     for angle, what in flipped:
         print(f"  BLOCKED turning the clamp, at {angle:.0f} deg: {what}")
     print(f"clamp flip: {'clear' if not flipped else 'blocked'}")
-    clashes = clashes + swept + flipped
+    stops = zero_stop_check(parts)
+    for what in stops:
+        print(f"  ZERO STOP {what}")
+    print(f"zero stops: {'pin held both ways, blade level, on both sides' if not stops else 'FAILED'}")
+    clashes = clashes + swept + flipped + stops
 
     asm = assembly_compound(parts)
     bb = asm.bounding_box()
