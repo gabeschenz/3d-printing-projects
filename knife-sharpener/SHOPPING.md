@@ -44,6 +44,59 @@ scrap plywood and wood screws, and skip the separate nyloc pack. Already
 having 608 bearings, 8 mm rod or inserts from other printer projects takes off
 another $8 to $25.
 
+## Hardware from AliExpress
+
+AliExpress sells single orders to individuals, with shipping from China in
+one to three weeks. (Alibaba is the wholesale side, with minimum orders in
+the hundreds, so it is not useful for one sharpener.) These listings and
+prices came from search-result snippets only; the pages could not be opened
+from the build environment, so "not found" means no price showed in the
+search, not that the item is expensive. Prices are per lot.
+
+| Item | Listing | Price seen | Caution |
+|---|---|---|---|
+| Spring index plunger, M8 | [listing 1](https://www.aliexpress.us/item/3256802851958058.html), [rest-position style](https://www.aliexpress.com/i/2251832678867335.html) | $0.99 to $1.21 (stainless about $3.25) | Thread pitch, pin size and lock-out not confirmed. Many are M8 x 1.25, not M8 x 1. If you buy a coarse-pitch one, buy an M8 x 1.25 nut for the tower instead of the fine-pitch one; the nut slot is the same size. The pin must be 4 mm or less and stroke at least 5 mm |
+| 608ZZ bearings, 10 pieces | [ABEC-7 10-pack](https://www.aliexpress.us/item/3256801643265064.html), [NSK 10-pack](https://www.aliexpress.us/item/3256804801884202.html) | about $1.30 a lot (generic); $25.42 (NSK) | The $1.30 figure was one variant of a multi-variant listing; check that it is the 10-piece 608 size |
+| LM8UU linear bearings, 2 pieces | [listing](https://www.aliexpress.us/item/3256811954329791.html) | not found | Short LM8UU, not LM8LUU |
+| 8 mm chrome rod | [listing](https://www.aliexpress.us/item/3256812389723837.html) | not found for 600 mm | Long rods ship at a premium; the Amazon 600 mm rod may be cheaper delivered |
+| M8 stainless threaded rod, 100 to 500 mm | [listing](https://www.aliexpress.us/item/3256802595332133.html) | not found | Needs at least 310 mm |
+| M5 brass heat-set inserts | [listing](https://www.aliexpress.us/item/3256804515630329.html) | not found | Variants listed as M5 x 4 x 7, 5 x 7, 6 x 7, which probably means 7 mm outer diameter. The model's holes are 6.4 mm for CNC Kitchen or ruthex inserts. For 7 mm inserts, change `INSERT_R` in `model.py` to about 3.5 and rebuild |
+| M5 socket head (DIN 912) stainless kit | [listing](https://www.aliexpress.us/item/3256803908566244.html) | not found | Check it has 10, 12 and 25 mm lengths |
+| M5 button head kit | [listing](https://www.aliexpress.us/item/3256803297255325.html) | not found | Needs M5 x 20 |
+| Set screw kits | [listing 1](https://www.aliexpress.us/item/3256807312064563.html), [listing 2](https://www.aliexpress.us/item/3256807150842322.html) | not found | Needs M5 x 8, M5 x 10, M4 x 8 |
+| Diamond plate sets, 6 x 1 inch | [listing 1](https://www.aliexpress.us/item/3256804916988705.html), [listing 2](https://www.aliexpress.us/item/3256809782982125.html) | not found | Same plate-size check as the Amazon sets below |
+| Digital angle cube | [listing](https://www.aliexpress.com/i/3256809074223084.html) | about $7 to $25 | Look for 0.1 degree resolution and a magnetic base |
+
+Where AliExpress clearly wins: the index plunger ($1 to $3 against $10 to
+$16) and the angle cube. For the rest, the price gap on a one-off build is a
+few dollars, and the Amazon or hardware-store parts arrive in days.
+
+## McMaster-Carr part numbers
+
+McMaster is usually not the cheapest source, but its part numbers pin down
+an exact size, which makes searching elsewhere easier. These numbers came
+from search results; no McMaster prices were seen, and the pages could not
+be opened to confirm them.
+
+| Item | McMaster part number | Notes |
+|---|---|---|
+| 608 ball bearing, open | 6153K111 | |
+| 608 ball bearing, shielded (608-2Z) | 6153K51 | Preferred; also seen: 4668K133 |
+| 8 mm hardened shaft, 300 mm, tapped ends | 5562N112 | Tapped ends are not needed but do no harm. For 600 mm, search the same family |
+| M5 brass heat-set insert, 25-pack | 94459A774 | 5.7 mm installed length. Check the recommended hole size on the page against the model's 6.4 mm |
+| M5 brass heat-set insert, flanged | 94459A797 | Alternative |
+| M5 socket head screw assortment | 92540A111 | |
+| M4 x 12 socket head screw | 91292A117 | Not used in this build; included as a family reference |
+| M4 x 10 socket head screw | 91292A116 | Same family |
+| M4 x 20 socket head screw | 91292A121 | From a secondary source; verify before ordering |
+
+No part numbers turned up for the index plunger, LM8UU bearings, M8 threaded
+rod, M8 x 50 bolt, set screws or M5 button heads. On mcmaster.com, look under
+"Indexing Plungers" (filter: M8 x 1 thread, 4 mm pin, lock-out),
+"Linear Ball Bearings" (8 mm shaft, 15 mm OD), "Threaded Rods" (M8 x 1.25),
+"Hex Head Screws" (M8 x 1.25 x 50), "Set Screws" (cup point, M5 and M4) and
+"Button Head Screws" (M5 x 0.8 x 20).
+
 ## Angle gauge
 
 | Item | Where | Approx. price |
