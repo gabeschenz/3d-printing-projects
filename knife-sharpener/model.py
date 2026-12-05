@@ -780,7 +780,7 @@ def build_parts():
                 explode=(45, 0, 0), notes="Flat, hex pocket up."),
         # Hardware, shown in the assembly and used by the clearance checks.
         KitPart("guide_rod", guide_rod(), "rod", **{**hw, "color": STEEL}, explode=(0, 0, 0),
-                notes="8 mm steel rod, 500 mm."),
+                notes="8 mm steel rod, 600 mm."),
         KitPart("stone_carrier", stone_carrier(), "rod", AS_IS, notes="Recess down on a smooth bed (glass or "
                 "smooth PEI) for the flattest face. Print one per plate.", explode=(0, 60, -85)),
         KitPart("stone", stone(), "rod", **{**hw, "color": STONE_COL}, explode=(0, 60, -110),

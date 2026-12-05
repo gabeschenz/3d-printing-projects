@@ -32,8 +32,17 @@ gives a search to run instead of a guessed link.
 | M5 nyloc nut | 1 | Amazon: search for "M5 nylon insert lock nut" | $5 a pack | |
 | Plywood, about 300 x 400 x 18 mm, and 6 #8 x 3/4 in flat-head wood screws | 1 | Any hardware store | $5 to $10 | |
 
-Hardware subtotal: roughly $100 to $120, or less if you already have screw
-assortments.
+Hardware subtotal at the listed prices: about $97 to $121. About $35 of that
+pays for multi-packs where the sharpener uses a fifth or less: 50 inserts for
+3, ten 608 bearings for 2, a 280-piece screw assortment for about 18 screws,
+and a nyloc pack for 1 nut. The leftovers are useful, but they are not the
+cost of this build.
+
+The lean way, at about $75 to $80: buy the M5 and M4 screws, nuts and set
+screws loose from a hardware-store bin or Bolt Depot (about 18 pieces), use
+scrap plywood and wood screws, and skip the separate nyloc pack. Already
+having 608 bearings, 8 mm rod or inserts from other printer projects takes off
+another $8 to $25.
 
 ## Angle gauge
 
