@@ -76,6 +76,17 @@ The print list with sizes is in [PARTS.md](PARTS.md). The STL files are in
 
 ## Making the base and rail
 
+![The plate lifted off its grid](docs/render-plate-lifted.png)
+
+![The same, from the back, with the rail in front](docs/render-plate-lifted-back.png)
+
+![The plate in place, level with the rail](docs/render-plate.png)
+
+The board is two layers of the 1/2 in HDPE: the base underneath, and the
+rail screwed on top of it at the back. The rail's top is the surface the
+balls ride on. In front of the rail, the plate stands on the base, raised
+on the grid, so its face comes up level with the rail's top.
+
 Each plate stands on four feet at its corners, and the feet are not all the
 same height, so nothing in this design rests on them. Instead the plate's
 flat body rests on a printed grid: ribs around the edge, one down the middle,

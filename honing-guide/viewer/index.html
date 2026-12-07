@@ -240,7 +240,7 @@
     currentView = name; userMoved = false;
     const box = bounds(); if (box.isEmpty()) return;
     const centre = box.getCenter(new THREE.Vector3());
-    const dir = { quarter: [0.62, 0.62, 0.42], side: [1, 0, 0.02], top: [0, 0.001, 1] }[name];
+    const dir = { low: [0.75, -0.55, 0.32], quarter: [0.62, 0.62, 0.42], side: [1, 0, 0.02], top: [0, 0.001, 1] }[name];
     const v = new THREE.Vector3(dir[0], dir[1], dir[2]).normalize();
     // Fit to each part's own box, which hugs the silhouette far better than one box around everything.
     const corners = [];

@@ -26,6 +26,7 @@ from __future__ import annotations
 import functools
 import http.server
 import io
+import json
 import os
 import threading
 from pathlib import Path
@@ -45,6 +46,16 @@ STILLS = [  # (file name, view, how far pulled apart)
     ("render-side.png", "side", 0.0),
     ("render-top.png", "top", 0.0),
     ("render-exploded.png", "quarter", 1.0),
+]
+
+# Close-ups of the plate on its grid, with the guide and knife left out.
+# Each part listed is shown, lifted by the given height when pulled apart.
+PLATE_PARTS = {"base": 0, "rail": 0, "plate_grid": 0, "plate": 45,
+               "plate_stop_right": 0, "plate_stop_left": 0}
+PLATE_STILLS = [
+    ("render-plate-lifted.png", "low", 1.0),
+    ("render-plate-lifted-back.png", "quarter", 1.0),
+    ("render-plate.png", "low", 0.0),
 ]
 
 GIF_WIDTH = 760
@@ -143,6 +154,20 @@ def render_all(viewer=VIEWER, docs=DOCS):
             for apart in _animation_steps():
                 page.evaluate("t => kitViewer.explode(t)", apart)
                 frames.append(Image.open(io.BytesIO(stage.screenshot())).convert("RGB"))
+            # Plate close-ups: the same page, fed only the board parts.
+            subset = [dict(p, explodes=[[0, 0, PLATE_PARTS[p["name"]]]] * len(p["explodes"]))
+                      for p in json.loads((viewer / "parts.json").read_text()) if p["name"] in PLATE_PARTS]
+            if subset:
+                page.route("**/parts.json", lambda route, request: route.fulfill(
+                    body=json.dumps(subset), content_type="application/json"))
+                page.goto(f"http://127.0.0.1:{server.server_address[1]}/")
+                page.wait_for_function("window.kitViewer && window.kitViewer.ready", timeout=60_000)
+                page.evaluate("document.querySelector('.hint').hidden = true")
+                stage = page.query_selector("#stage")
+                for name, view, apart in PLATE_STILLS:
+                    page.evaluate("([v, t]) => { kitViewer.explode(t); kitViewer.view(v); }", [view, apart])
+                    stage.screenshot(path=str(docs / name))
+                    written.append(docs / name)
             browser.close()
         _write_gif(frames, docs / "pull-apart.gif")
         written.append(docs / "pull-apart.gif")
