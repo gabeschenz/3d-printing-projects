@@ -23,8 +23,8 @@ This guide rests on three points:
 - two steel balls under a foot bar, on the rail behind the plate.
 
 The plate sits on a base of 1/2 in HDPE, and a rail of the same HDPE is
-screwed to the base behind it. Each plate carries a thin shim that brings it
-to the rail's height, so the rail's top is level with the plate's face, so the edge and the balls sit on one flat plane, and the guide can
+screwed to the base behind it. The plate rests on a printed grid, and each
+plate carries a thin shim that brings it to the rail's height, so the rail's top is level with the plate's face, so the edge and the balls sit on one flat plane, and the guide can
 slide across the plate, along it, or turn on it without changing the angle.
 You only have to keep the guide down on the board.
 
@@ -50,10 +50,11 @@ plate.
 | Jaw | 2 | Printed, PETG. The two are the same part |
 | Foot bar | 2 per angle | Printed. One for each jaw. Print the angles you use |
 | Edge stop | 1 | Printed. Sets how far the edge sticks out of the jaws |
+| Plate grid | 1 | Printed. The plate rests on its ribs; the plate's feet pass through holes at the corners |
 | Plate stop | 2 | Printed, a left and a right. Hold the plate's front corners |
 | Base | 1 | 1/2 in (12.7 mm) HDPE, 227.5 x 193 mm |
 | Rail | 1 | 1/2 in HDPE, 203.5 x 105 mm, screwed to the back of the base. Also the plate's back fence |
-| Diamond plates | 3 | Your plates, 203.5 x 76.3 mm: coarse 12.5, fine 12.2, extra fine 12.6 mm thick. Each one drops in between the rail and the stops |
+| Diamond plates | 4 | Your plates, 203.5 x 76.3 mm, about 9 mm thick without their feet. Each one drops in between the rail and the stops |
 
 The print list with sizes is in [PARTS.md](PARTS.md). The STL files are in
 `stl/`, already turned the way they print, with no supports.
@@ -70,25 +71,32 @@ The print list with sizes is in [PARTS.md](PARTS.md). The STL files are in
 | M4 x 10 socket head screw | 4 | Foot bars |
 | #8 x 3/4 in flat-head wood screws | 4 | Up through the base into the rail |
 | #6 x 1/2 in flat-head wood screws | 4 | Plate stops to the base |
-| Shim material | | For each plate: 0.2 mm coarse, 0.5 mm fine, 0.1 mm extra fine. Brass or steel shim stock, or layers of aluminum or polyester tape (see below) |
+| Shim material | | About 0.15 to 0.4 mm for each plate (see below). Brass or steel shim stock, or layers of aluminum or polyester tape |
 | Digital angle gauge | 1 | To check the angle the first time. You may already have one |
 
 ## Making the base and rail
 
-Your plates (12.2 to 12.6 mm) are almost as thick as the HDPE (12.7 mm), so
-they can't be sunk into a pocket. Instead the plate sits on top of the base,
-and the rail, cut from the same HDPE, comes up to the same height behind it.
-Each plate is a little thinner than the rail, by a different amount, so each
-gets its own permanent shim underneath:
+Each plate stands on four feet at its corners, and the feet are not all the
+same height, so nothing in this design rests on them. Instead the plate's
+flat body rests on a printed grid: ribs around the edge, one down the middle,
+and five across. The feet hang into holes at the grid's corners and into
+shallow recesses in the base, clear of everything.
+
+The rail is 12.7 mm HDPE, so the plate face has to end up 12.7 mm above the
+base. The grid is 3.4 mm tall, and a thin shim under each plate makes up the
+rest. Measured without the feet:
 
 | Plate | Thickness | Shim |
 |---|---|---|
-| Coarse | 12.5 mm | 0.2 mm |
-| Fine | 12.2 mm | 0.5 mm |
-| Extra fine | 12.6 mm | 0.1 mm |
+| Extra coarse | 9.0 mm | 0.30 mm |
+| Coarse | 8.9 mm | 0.40 mm |
+| Fine | 8.9 mm | 0.40 mm |
+| Extra fine | 9.15 mm | 0.15 mm |
 
-Once shimmed, every plate is 12.7 mm, so you swap plates without adjusting
-anything.
+The grid is drawn 0.15 mm short for the thickest plate on purpose, so every
+plate takes some shim. If your grid prints a little tall or short, you
+change the shims rather than reprint. Once shimmed, every plate sits at the
+same height, and you swap plates without adjusting anything.
 
 1. Cut the base 227.5 x 193 mm and the rail 203.5 x 105 mm. The rail is the
    plate's length. The base is 12 mm longer at each end and 12 mm deeper at
@@ -98,25 +106,38 @@ anything.
    in `RAIL_SCREWS` in `model.py`, 70 mm either side of the middle) and drive
    #8 x 3/4 in screws into the rail. HDPE does not take glue, but it holds
    screws well.
-3. Shim each plate. Stick the shim to the plate's underside, covering most of
-   it, not just the corners, so the plate is supported under the middle.
-   Shim stock under a thin layer of double-sided tape works, as do layers of
-   aluminum foil tape (about 0.08 mm a layer) or polyester tape. Measure the
-   tape you have; thicknesses vary. Allow for the tape that holds the shim on.
-4. Put the coarse plate on the base against the rail. Push the two printed
+3. Measure your plates' feet. The model assumes round feet about 20 mm
+   across, centred 15 mm in from the end and side. If yours differ, set
+   `FOOT_D` and `FOOT_INSET` in `model.py` and rebuild; the grid holes and
+   base recesses follow. Then print the grid, set it on the base against the
+   rail, and drill a 24 mm (or 1 in) Forstner recess 3 mm deep in the base
+   through each corner hole.
+4. Measure the printed grid's height on its ribs. The shim for each plate is
+   12.7 mm minus the grid height minus the plate's thickness. Stick the shim
+   to the plate's underside, covering most of it so it bears on the ribs
+   everywhere, not just at a few spots. Shim stock under a thin layer of
+   double-sided tape works, as do layers of aluminum foil tape (about
+   0.08 mm a layer) or polyester tape. Measure the tape you have, and allow
+   for the tape that holds the shim on.
+5. Put the coarse plate on the grid against the rail. Push the two printed
    plate stops against its front corners, with their short arms against the
    ends of the plate, and screw them down with #6 x 1/2 in screws into 7/64 in
    (2.8 mm) pilots. Leave a sheet of paper's clearance so the plates lift out
-   easily.
-5. Check each plate. Lay a straightedge across the plate and the rail: the
+   easily. The rail and the stops also keep the grid in place.
+6. Check each plate. Lay a straightedge across the plate and the rail: the
    plate face should be level with the rail within about 0.1 mm, and even
-   from end to end. Add or peel a layer to get there.
+   from end to end. Add or peel a layer to get there. Make sure the plate
+   does not rock; if it does, a foot is touching something.
 
-How much it matters: a plate 0.2 mm high changes the angle by about
-0.1 degree. The fine plate without its shim would sit 0.5 mm low and grind
-about 0.3 degree steeper than the coarse plate. That is small, but it would
-mean each grit works a slightly different bevel, and the fine plate would
-have to grind away the coarse plate's edge before it reached the apex.
+How much it matters: a plate 0.2 mm high or low changes the angle by about
+0.1 degree. Without shims, the coarse and fine plates would sit 0.25 mm
+lower than the extra fine and grind slightly steeper. That is small, but it
+means each grit works a slightly different bevel, and the finer plate has to
+wear away the coarser plate's bevel before it reaches the edge.
+
+Print the grid flat, floor down, in PETG or PLA. Its top is the last layer
+printed, so it is only as flat as your bed. Check it with the straightedge.
+If it has a low spot, a piece of tape on the rib there fixes it.
 
 HDPE is a good surface for the balls: smooth, slippery and kind to them. It
 can bow, though, and a bow in the rail shows up as a change in angle. Check
@@ -202,7 +223,8 @@ Parameters worth knowing about, at the top of `model.py`:
 | Parameter | Default | Effect |
 |---|---|---|
 | `BOARD_T` | 12.7 | Thickness of your HDPE |
-| `PLATES`, `PLATE_L`, `PLATE_W` | 12.5 / 12.2 / 12.6, 203.5, 76.3 | Your plates' thicknesses and size, as measured. The shims are worked out from these |
+| `PLATES`, `PLATE_L`, `PLATE_W` | 9.0 / 8.9 / 8.9 / 9.15, 203.5, 76.3 | Your plates' thicknesses without feet, and size. The grid height and shims are worked out from these |
+| `FOOT_D`, `FOOT_INSET` | 20, 15 | Size and position of the plates' feet. Sets the grid holes and base recesses |
 | `FOOT_ANGLES` | 15, 17, 20, 25 | Which foot bars to make |
 | `BLADE_T` | 2.0 | Blade thickness the bars are drawn for |
 | `BELLY_STEPS` | 0 to 30 by 5 | Belly steps the checks cover |
@@ -214,8 +236,10 @@ Checked by the build: everything in the list above.
 
 Not checked:
 - Nothing has been printed or built.
-- HDPE can bow, and the model assumes both pieces are flat, and every plate
-  shimmed level with the rail. Check them
+- HDPE can bow, and the model assumes both pieces are flat, the grid
+  prints flat, and every plate is shimmed level with the rail.
+- The size and position of the plates' feet are guesses until you measure
+  them. Check them
   with a straightedge.
 - The steel balls slide rather than roll. On plastic that should be smooth,
   but it is untested.

@@ -62,7 +62,8 @@ BED_MARGIN = 7.5
 # Board: two pieces of 1/2 in HDPE.  The plate sits on the base; the rail,
 # screwed on top of the base behind the plate, is what the balls ride on.
 # The rail is the same stock as the base, so its top is BOARD_T above the
-# base; the plate is a little thinner, and tape under it makes up the rest.
+# base.  The plate rests on a printed grid on the base, with a thin shim
+# that makes up the rest.
 BOARD_T = 12.7              # measured 12.6 to 12.7 mm
 BOARD_BACK = 105.0          # base behind the plate
 BOARD_FRONT = 12.0          # base in front of the plate, for the plate stops
@@ -71,13 +72,29 @@ RAIL_GAP = 0.3              # the rail is the plate's back fence
 BOARD_CORNER_R = 6.0
 
 # Diamond plates, as measured.  They share a footprint; only the thickness
-# differs.  Each one gets a permanent shim on its underside that brings it
-# to BOARD_T, level with the rail, so plates swap without adjusting anything.
-PLATES = {"coarse": 12.5, "fine": 12.2, "extra fine": 12.6}
+# differs.  Thickness is the body alone, without the four corner feet: the
+# feet vary from plate to plate, so nothing rests on them.  The body rests
+# on a printed grid of ribs, and the feet hang into holes in the grid and
+# shallow recesses in the base.  Each plate gets a permanent shim on its
+# underside that brings it level with the rail, so plates swap without
+# adjusting anything.  The grid is drawn SHIM_MIN low for the thickest
+# plate, so every plate takes a shim and a grid that prints a little tall
+# or short can be made up either way.
+PLATES = {"extra coarse": 9.0, "coarse": 8.9, "fine": 8.9, "extra fine": 9.15}
 PLATE_L = 203.5
 PLATE_W = 76.3
 PLATE_T = PLATES["coarse"]              # the one drawn
-PLATE_SHIMS = {name: round(BOARD_T - t, 2) for name, t in PLATES.items()}
+SHIM_MIN = 0.15
+GRID_H = round(BOARD_T - max(PLATES.values()) - SHIM_MIN, 2)
+PLATE_SHIMS = {name: round(BOARD_T - GRID_H - t, 2) for name, t in PLATES.items()}
+FOOT_H = 12.5 - 8.9         # coarse plate: 12.5 with feet, 8.9 without
+FOOT_D = 20.0               # measure yours; the grid holes and base recesses follow
+FOOT_INSET = 15.0           # foot centre from the plate's end and side
+FOOT_CLEAR = 2.0            # radial clearance round each foot
+FOOT_RECESS = 3.0           # depth of the recesses in the base
+GRID_RIB = 6.0
+GRID_FLOOR = 1.0
+GRID_CROSS_X = (-66.0, -33.0, 0.0, 33.0, 66.0)   # ribs across the plate, besides the two ends
 
 # Printed stops at the plate's two front corners.  Their tops stay well
 # below the plate face, clear of the knife handle.
@@ -219,6 +236,8 @@ def base():
     for x, y in RAIL_SCREWS:
         b -= zcyl(2.3, BASE_Z0 - 1, -BOARD_T + 1, x, y)
         b -= Pos(x, y, BASE_Z0 - 0.5) * Cylinder(5.0, 3.5, align=None)   # counterbore for the head
+    for x, y in FEET:
+        b -= zcyl(FOOT_D / 2 + FOOT_CLEAR, -BOARD_T - FOOT_RECESS, -BOARD_T + 1, x, y)
     return b
 
 
@@ -230,9 +249,43 @@ def rail():
     return r
 
 
+FEET = [(sx * (PLATE_L / 2 - FOOT_INSET), y) for sx in (-1, 1) for y in (FOOT_INSET, PLATE_W - FOOT_INSET)]
+
+
 def plate():
-    """The plate in use, on its shim (not drawn)."""
-    return box(-PLATE_L / 2, PLATE_L / 2, 0.05, PLATE_W - 0.05, -PLATE_T, 0)
+    """The plate in use, on its shim (not drawn), with its four corner feet."""
+    p = box(-PLATE_L / 2, PLATE_L / 2, 0.05, PLATE_W - 0.05, -PLATE_T, 0)
+    for x, y in FEET:
+        p += zcyl(FOOT_D / 2, -PLATE_T - FOOT_H, -PLATE_T + 0.5, x, y)
+    return p
+
+
+GRID_Z0, GRID_Z1 = -BOARD_T, -BOARD_T + GRID_H
+GRID_INSET = 0.5
+
+
+def plate_grid():
+    """Printed grid the plate body rests on: ribs round the edge, down the middle and across.
+
+    It sits on the base inside the rail and the plate stops, which hold it in
+    place.  The feet pass through holes at the corners.
+    """
+    x0, x1 = -PLATE_L / 2 + GRID_INSET, PLATE_L / 2 - GRID_INSET
+    y0, y1 = GRID_INSET, PLATE_W - GRID_INSET
+    g = box(x0, x1, y0, y1, GRID_Z0, GRID_Z1)
+    xs = [x0] + list(GRID_CROSS_X) + [x1]
+    ys = [y0, PLATE_W / 2, y1]
+    w = GRID_RIB
+    for i in range(len(xs) - 1):
+        a = xs[i] + (w if i == 0 else w / 2)
+        b = xs[i + 1] - (w if i == len(xs) - 2 else w / 2)
+        for j in range(len(ys) - 1):
+            c = ys[j] + (w if j == 0 else w / 2)
+            d = ys[j + 1] - (w if j == len(ys) - 2 else w / 2)
+            g -= box(a, b, c, d, GRID_Z0 + GRID_FLOOR, GRID_Z1 + 1)
+    for x, y in FEET:
+        g -= zcyl(FOOT_D / 2 + FOOT_CLEAR, GRID_Z0 - 1, GRID_Z1 + 1, x, y)
+    return g
 
 
 STOP_SCREWS = [(PLATE_L / 2 - 20.0, -STOP_W / 2), (PLATE_L / 2 + STOP_W / 2, 22.0)]
@@ -527,8 +580,11 @@ def build_parts(angle_deg=NOMINAL_ANGLE, alpha_deg=0.0):
                 explode=(0, 0, -55), notes=f"{BOARD_T:g} mm HDPE, {PLATE_L:.1f} x {BOARD_Y1 - RAIL_Y0:.0f} mm, "
                                            "screwed to the base from below. The balls ride on it."),
         KitPart("plate", plate(), "board", color=PLATE_COL, filament="hardware", printed=False,
-                explode=(0, 0, -35), notes="Your diamond plate, with its shim underneath: "
-                + ", ".join(f"{n} {t:g} mm thick, {PLATE_SHIMS[n]:.1f} mm shim" for n, t in PLATES.items()) + "."),
+                explode=(0, 0, -25), notes="Your diamond plate, with its shim underneath. Thickness without the feet, and shim: "
+                + ", ".join(f"{n} {t:g} mm, {PLATE_SHIMS[n]:.2f} mm" for n, t in PLATES.items()) + "."),
+        KitPart("plate_grid", plate_grid(), "board", FLAT, explode=(0, 0, -45),
+                notes=f"Flat, floor on the bed. {GRID_H:g} mm tall; measure it after printing "
+                      "and adjust the shims to suit. The plate rests on its ribs."),
         KitPart("plate_stop_right", plate_stop(1), "board", FLAT, explode=(0, 0, -60),
                 notes="Flat. Holds the front corner of the plate at the knife-tip end."),
         KitPart("plate_stop_left", plate_stop(-1), "board", FLAT, explode=(0, 0, -60),
