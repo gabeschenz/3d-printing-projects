@@ -72,6 +72,9 @@ The print list with sizes is in [PARTS.md](PARTS.md). The STL files are in
 | #8 x 3/4 in flat-head wood screws | 4 | Up through the base into the rail |
 | #6 x 1/2 in flat-head wood screws | 4 | Plate stops to the base |
 | Shim material | | About 0.15 to 0.4 mm for each plate (see below). Brass or steel shim stock, or layers of aluminum or polyester tape |
+| 3M 9472LE adhesive transfer tape | 1 small roll | Optional. Thin (about 0.13 mm) double-sided tape made for polyethylene. Rail to base and grid to base. See "Adhesives" below |
+| 3M 467MP adhesive transfer tape, or thin double-sided tape | 1 small roll | Shims to the plates |
+| Loctite Plastics Bonding System | 1 | Optional. Superglue with a primer pen that makes it stick to HDPE. Small spot repairs |
 | Digital angle gauge | 1 | To check the angle the first time. You may already have one |
 
 ## Making the base and rail
@@ -117,19 +120,26 @@ same height, and you swap plates without adjusting anything.
 2. Lay the rail on the back of the base, flush with the back, centred end to
    end. Drill and countersink four holes up through the base (positions are
    in `RAIL_SCREWS` in `model.py`, 70 mm either side of the middle) and drive
-   #8 x 3/4 in screws into the rail. HDPE does not take glue, but it holds
-   screws well.
+   #8 x 3/4 in screws into the rail. The screws do the real work; HDPE holds
+   screws well. If you want the joint sealed as well, put 9472LE tape on the
+   rail's underside first (see "Adhesives" below).
 3. Print the grid, set it on the base against the rail, and drill a 16 mm
    (or 5/8 in) Forstner recess 3 mm deep in the base through each corner
    hole. The holes are 16 mm for 11.65 mm feet, which leaves about 2 mm all
    round, enough for feet that sit anywhere from 2.5 to 4 mm from the side.
-4. Measure the printed grid's height on its ribs. The shim for each plate is
-   12.7 mm minus the grid height minus the plate's thickness. Stick the shim
-   to the plate's underside, covering most of it so it bears on the ribs
-   everywhere, not just at a few spots. Shim stock under a thin layer of
-   double-sided tape works, as do layers of aluminum foil tape (about
-   0.08 mm a layer) or polyester tape. Measure the tape you have, and allow
-   for the tape that holds the shim on.
+   Then stick the grid down, or leave it loose; the rail and stops hold it
+   either way.
+4. Measure how far the rail's top stands above the grid's ribs: lay a
+   straightedge on the rail so it reaches out over the grid, and measure
+   down to a rib with the depth rod of your calipers. It should be about
+   9.3 mm. Measuring this way takes in any tape under the rail or the grid,
+   and how tall the grid actually printed. The shim for each plate is that
+   measurement minus the plate's thickness. Stick the shim to the plate's
+   underside, covering most of it so it bears on the ribs everywhere, not
+   just at a few spots. Shim stock on a thin layer of transfer tape works,
+   as do layers of aluminum foil tape (about 0.08 mm a layer) or polyester
+   tape. Measure the tape you have, and count the tape that holds the shim
+   on as part of the shim.
 5. Put the coarse plate on the grid against the rail. Push the two printed
    plate stops against its front corners, with their short arms against the
    ends of the plate, and screw them down with #6 x 1/2 in screws into 7/64 in
@@ -154,6 +164,47 @@ HDPE is a good surface for the balls: smooth, slippery and kind to them. It
 can bow, though, and a bow in the rail shows up as a change in angle. Check
 both pieces with a straightedge before you start. Screwing the rail to the
 base also helps hold both pieces flat.
+
+### Adhesives
+
+HDPE is hard to glue. Its surface is waxy and chemically inert, so wood
+glue, ordinary epoxy, ordinary superglue, construction adhesive and hot glue
+all peel off it, often cleanly. Only adhesives made for "low surface energy"
+plastics (polyethylene and polypropylene) hold. Nothing here depends on
+glue, because the rail and stops are screwed and the plates sit loose, so
+use it to keep parts from shifting and to keep water and grit out of the
+joints, not to carry load.
+
+What works:
+
+- **3M 300LSE adhesive transfer tape, such as 9472LE.** A thin film of
+  adhesive with no foam or plastic carrier, about 0.13 mm thick, made for
+  polyethylene. It is the best fit here: it goes on as an even layer, so it
+  raises the rail or grid by a known, uniform amount, and it seals the
+  joint against water. Use it between the rail and the base, and under the
+  grid. Press hard for a few seconds with a roller or a block of wood; the
+  bond builds over a day.
+- **Loctite Plastics Bonding System.** A tube of superglue with a primer
+  pen. Wipe the primer on both HDPE surfaces, wait a minute, then glue. It
+  is strong, but it leaves an uneven layer, so keep it to spots and to
+  places where height doesn't matter, such as a cracked stop or a loose
+  grid corner.
+- **3M Scotch-Weld DP8010 Blue**, a structural acrylic for polyolefins, is
+  the strongest option but needs a dispensing gun and is more than this
+  build needs.
+
+Avoid foam mounting tape, including 3M VHB foam tapes. It is 0.6 to 1.1 mm
+thick and squashes under load, so it would let the rail or grid sink and
+change the angle.
+
+The shims are a different case: they go on the plates, not on HDPE. If the
+plate's underside is metal or a hard plastic, any thin double-sided tape
+holds, and 3M 467MP transfer tape (about 0.05 mm) is a good choice because
+it adds almost nothing to the shim.
+
+Before taping or gluing HDPE, wipe it with isopropyl alcohol and let it dry.
+Lightly scuffing it with 220 grit helps the superglue and primer, but not
+the transfer tape, which wants a smooth surface.
 
 ## Assembly
 
