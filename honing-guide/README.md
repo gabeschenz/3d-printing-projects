@@ -20,10 +20,11 @@ matters is that the knife's tilt to the stone never changes.
 This guide rests on three points:
 
 - the knife edge, on the diamond plate;
-- two steel balls under a foot bar, on the board around the plate.
+- two steel balls under a foot bar, on the rail behind the plate.
 
-The plate is set into the board so its face is flush with the board's top.
-The edge and the balls therefore sit on one flat plane, and the guide can
+The plate sits on a base of 1/2 in HDPE, and a rail of the same HDPE is
+screwed to the base behind it. The rail's top is level with the plate's
+face, so the edge and the balls sit on one flat plane, and the guide can
 slide across the plate, along it, or turn on it without changing the angle.
 You only have to keep the guide down on the board.
 
@@ -49,8 +50,9 @@ plate.
 | Jaw | 2 | Printed, PETG. The two are the same part |
 | Foot bar | 2 per angle | Printed. One for each jaw. Print the angles you use |
 | Edge stop | 1 | Printed. Sets how far the edge sticks out of the jaws |
-| Board | 1 | 1/2 in (12.7 mm) plastic, 203 x 196 mm, with a channel for the plate |
-| Diamond plate | 1 | Your full-size plate. Drawn as 8 x 3 in |
+| Base | 1 | 1/2 in (12.7 mm) HDPE, 203.5 x 181 mm |
+| Rail | 1 | 1/2 in HDPE, 203.5 x 104 mm, screwed to the back of the base |
+| Diamond plate | 1 | Your plate, 203.5 x 76.3 x 12.5 mm, taped to the front of the base |
 
 The print list with sizes is in [PARTS.md](PARTS.md). The STL files are in
 `stl/`, already turned the way they print, with no supports.
@@ -65,31 +67,37 @@ The print list with sizes is in [PARTS.md](PARTS.md). The STL files are in
 | M5 x 10 set screw | 1 | Levelling. A second one is optional |
 | M4 heat-set insert, 5.7 mm hole | 4 | Foot bar mounts, two in each jaw |
 | M4 x 10 socket head screw | 4 | Foot bars |
+| #8 x 3/4 in flat-head wood screws | 4 | Up through the base into the rail |
+| Thin double-sided tape | | Under the plate; it makes up the 0.2 mm the plate is thinner than the rail |
 | Digital angle gauge | 1 | To check the angle the first time. You may already have one |
 
-## Making the board
+## Making the base and rail
 
-The board needs to be about 203 x 196 mm. Its length matches the plate, so
-the plate's ends are flush with the board's ends. The handle hangs past
-the end of the board when you sharpen near the heel.
+Your plate (12.5 mm) is almost as thick as the HDPE (12.7 mm), so it can't
+be sunk into a pocket. Instead it sits on top of the base, and the rail,
+cut from the same HDPE, comes up to the same height behind it. The plate is
+0.2 mm thinner than the rail, which is about the thickness of a layer of
+thin double-sided tape.
 
-1. Measure your plate: length, width and thickness. Set `PLATE_L`,
-   `PLATE_W` and `PLATE_T` in `model.py` and rebuild if it is not
-   203.2 x 76.2 x 6.35 mm.
-2. Rout a channel the full length of the board, 15 mm from the front edge,
-   as wide as the plate plus 0.2 mm and as deep as the plate is thick. Take
-   it in passes.
-3. Drop the plate in. Lay a straightedge across the plate and the board.
-   The plate face should be flush with the board within about 0.1 mm. If
-   the channel is too deep, shim under the plate with tape or paper; if too
-   shallow, take another light pass. A plate 0.2 mm proud changes the angle
-   by about 0.1 degree, so close is good enough, but even is important.
-4. Hold the plate in with double-sided tape, or just its fit.
+1. Cut the base 203.5 x 181 mm and the rail 203.5 x 104 mm. Both are the
+   plate's length, so the plate's ends line up with the board's ends, and
+   the knife handle can hang past the end when you sharpen near the heel.
+2. Lay the rail on the back of the base, flush with the back and ends.
+   Drill and countersink four holes up through the base (positions are in
+   `RAIL_SCREWS` in `model.py`, 70 mm either side of the middle) and drive
+   #8 x 3/4 in screws into the rail. HDPE does not take glue, but it holds
+   screws well.
+3. Put the plate on the base in front of the rail, with a 1 mm gap, on
+   double-sided tape.
+4. Lay a straightedge across the plate and the rail. The plate face should
+   be level with the rail within about 0.1 mm. Add or remove a layer of
+   tape to get there. A plate 0.2 mm high or low changes the angle by about
+   0.1 degree, so close is good enough, but it should be even from end to end.
 
-The balls ride on the board behind the plate. A plastic board is a good
-surface for them: smooth, slippery and kind to the balls. Check that the
-piece is flat. Some plastics, HDPE in particular, can bow, and a bow under
-the balls shows up as an angle change.
+HDPE is a good surface for the balls: smooth, slippery and kind to them. It
+can bow, though, and a bow in the rail shows up as a change in angle. Check
+both pieces with a straightedge before you start. Screwing the rail to the
+base also helps hold both pieces flat.
 
 ## Assembly
 
@@ -122,8 +130,8 @@ the balls shows up as an angle change.
    the jaws. Blade thickness moves it a little: a 15 degree bar gives about
    14.85 degrees with a 1.5 mm blade and 15.3 with a 3 mm blade.
 3. **Sharpen the straight part.**
-   - Put the guide on the board with the edge on the plate and the balls
-     behind it, and the heel at the end of the board so the handle hangs
+   - Put the guide down with the edge on the plate and the balls on the
+     rail, and the heel at the end of the board so the handle hangs
      clear.
    - Press on the top jaw over the blade, not on the handle or behind the
      balls, and work the guide across the plate.
@@ -156,8 +164,8 @@ python build.py --no-render  # skip the renders
   - the bevel angle measured from the placed parts is the foot bar's angle;
   - the touching edge point is on the plate, and every other point of the
     edge is above it;
-  - both balls are on the board, not in the channel or off the end;
-  - nothing else touches the board or the plate;
+  - both balls are on the rail, not on the plate or off the end;
+  - nothing else touches the base, the rail or the plate;
 - the edge stop holds the jaws and leaves room for the foot bars.
 
 It also prints how far the angle moves with blade thickness and with a proud
@@ -169,8 +177,8 @@ Parameters worth knowing about, at the top of `model.py`:
 
 | Parameter | Default | Effect |
 |---|---|---|
-| `BOARD_T` | 12.7 | Thickness of your plastic |
-| `PLATE_L`, `PLATE_W`, `PLATE_T` | 203.2, 76.2, 6.35 | Your plate. Measure it |
+| `BOARD_T` | 12.7 | Thickness of your HDPE |
+| `PLATE_L`, `PLATE_W`, `PLATE_T` | 203.5, 76.3, 12.5 | Your plate, as measured |
 | `FOOT_ANGLES` | 15, 17, 20, 25 | Which foot bars to make |
 | `BLADE_T` | 2.0 | Blade thickness the bars are drawn for |
 | `BELLY_STEPS` | 0 to 30 by 5 | Belly steps the checks cover |
@@ -182,11 +190,8 @@ Checked by the build: everything in the list above.
 
 Not checked:
 - Nothing has been printed or built.
-- The plate is drawn as 8 x 3 x 6.35 mm. The thickness in particular is a
-  placeholder. A plate wider than about 95 mm would put the balls on the
-  plate itself, which the build would report.
-- I don't know what plastic your board is. If it is HDPE or UHMW, check it
-  for bow before routing.
+- HDPE can bow, and the model assumes both pieces are flat. Check them
+  with a straightedge.
 - The steel balls slide rather than roll. On plastic that should be smooth,
   but it is untested.
 - The jaws are printed, so they flex more than metal. Keep the pressure

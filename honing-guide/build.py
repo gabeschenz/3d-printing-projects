@@ -10,7 +10,7 @@ Checks:
     belly step and both sides of the plate: the balls and the edge touch the
     board and plate, nothing else does, and the bevel angle measured from the
     placed parts is the foot bar's angle;
-  - the balls land on the board, not in the plate channel or off the board;
+  - the balls land on the rail, not on the plate or off the end;
   - the edge stop holds the jaws and stops the edge at the right place;
   - how much the angle moves with blade thickness and with the plate
     standing proud of the board, and how deep the belly facets are.
@@ -186,8 +186,8 @@ def _rest_problems(parts, by, locs, phi, angle, alpha):
         if abs(bb.min.Z) > TOUCH_TOL:
             why.append(f"ball {bb.min.Z:+.3f} mm off the board")
         cx, cy = (bb.min.X + bb.max.X) / 2, (bb.min.Y + bb.max.Y) / 2
-        if not (model.PLATE_W + 1 < cy < model.BOARD_Y1 - 2 and abs(cx) < model.PLATE_L / 2 - 2):
-            why.append("ball off the board")
+        if not (model.RAIL_Y0 + 2 < cy < model.BOARD_Y1 - 2 and abs(cx) < model.PLATE_L / 2 - 2):
+            why.append("ball off the rail")
     # Nothing else may reach into the board or the plate.
     for a, b, vol in clashes(parts, locs, only_between=("board", "carrier")):
         if "ball" in (a.split("[")[0], b.split("[")[0]):
@@ -201,7 +201,7 @@ def carrier_check(parts):
     by = {p.name: p for p in parts}
     locs = {"board": model.Location(), "carrier": model.Location()}
     found = []
-    skip = ("board", "plate")
+    skip = ("base", "rail", "plate")
     for alpha in model.BELLY_STEPS:
         for name in ("knife", "knife_handle"):
             by[name].local = [model.knife_in_carrier(alpha)]

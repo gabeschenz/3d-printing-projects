@@ -58,18 +58,20 @@ from build123d import (
 BED_X, BED_Y, BED_Z = 220.0, 220.0, 250.0
 BED_MARGIN = 7.5
 
-# Board: the plastic stock the plate sits in.  Measured at 12.6 to 12.7 mm.
-BOARD_T = 12.7
-BOARD_FRONT = 15.0          # board in front of the plate (the edge side)
-BOARD_BACK = 105.0          # board behind the plate, where the balls ride
+# Board: two pieces of 1/2 in HDPE.  The plate sits on the base; the rail,
+# screwed on top of the base behind the plate, is what the balls ride on.
+# The rail is the same stock as the base, so its top is BOARD_T above the
+# base; the plate is a little thinner, and tape under it makes up the rest.
+BOARD_T = 12.7              # measured 12.6 to 12.7 mm
+BOARD_BACK = 105.0          # base behind the plate
+RAIL_GAP = 1.0              # between the plate and the rail
 BOARD_CORNER_R = 6.0
 
-# Diamond plate.  8 x 3 in is the common "full size".  Measure yours,
-# especially the thickness: the pocket is cut to it, so the plate face is
-# flush with the board.  A shim under the plate makes up a shallow plate.
-PLATE_L = 203.2
-PLATE_W = 76.2
-PLATE_T = 6.35
+# Diamond plate, as measured.
+PLATE_L = 203.5
+PLATE_W = 76.3
+PLATE_T = 12.5
+PLATE_SHIM = BOARD_T - PLATE_T          # tape under the plate to bring it level with the rail
 
 # Knife used for the checks: an 8 inch chef's knife.
 BLADE_T = 2.0               # thickness where the jaws grip; the foot bars are drawn for this
@@ -185,18 +187,32 @@ def resting_angle(ball_u, ball_v):
 # Board and plate (world frame)
 # --------------------------------------------------------------------------
 
-BOARD_Y0, BOARD_Y1 = -BOARD_FRONT, PLATE_W + BOARD_BACK
+BOARD_Y0, BOARD_Y1 = 0.0, PLATE_W + BOARD_BACK
+RAIL_Y0 = PLATE_W + RAIL_GAP
+BASE_Z0 = -2 * BOARD_T
+RAIL_SCREWS = [(sx * 70.0, RAIL_Y0 + dy) for sx in (-1, 1) for dy in (20.0, 80.0)]
 
 
-def board():
-    """The plastic board, with a channel the full length for the plate.
+def base():
+    """Bottom piece: the plate sits on its front, the rail on its back.
 
-    The channel runs out at both ends so the knife handle can hang past the
-    end of the board when the heel is being sharpened.
+    The plate is the same length as the base, so the knife handle can hang
+    past the end when the heel is being sharpened.  Four #8 screws come up
+    through it into the rail; HDPE does not glue.
     """
-    b = rounded_box(-PLATE_L / 2, PLATE_L / 2, BOARD_Y0, BOARD_Y1, -BOARD_T, 0, BOARD_CORNER_R)
-    b -= box(-PLATE_L / 2 - 1, PLATE_L / 2 + 1, 0, PLATE_W, -PLATE_T, 1)
+    b = rounded_box(-PLATE_L / 2, PLATE_L / 2, BOARD_Y0, BOARD_Y1, BASE_Z0, -BOARD_T, BOARD_CORNER_R)
+    for x, y in RAIL_SCREWS:
+        b -= zcyl(2.3, BASE_Z0 - 1, -BOARD_T + 1, x, y)
+        b -= Pos(x, y, BASE_Z0 - 0.5) * Cylinder(5.0, 3.5, align=None)   # counterbore for the head
     return b
+
+
+def rail():
+    """Top piece behind the plate.  Its top is the surface the balls ride on, level with the plate."""
+    r = rounded_box(-PLATE_L / 2, PLATE_L / 2, RAIL_Y0, BOARD_Y1, -BOARD_T, 0, BOARD_CORNER_R)
+    for x, y in RAIL_SCREWS:
+        r -= zcyl(1.6, -BOARD_T - 1, -BOARD_T + 9, x, y)
+    return r
 
 
 def plate():
@@ -468,11 +484,13 @@ def build_parts(angle_deg=NOMINAL_ANGLE, alpha_deg=0.0):
     top, bottom = jaw_locations()
     bar = foot_bar(angle_deg)
     parts = [
-        KitPart("board", board(), "board", color=BOARD_COL, filament="board", printed=False,
-                explode=(0, 0, -70), notes=f"{BOARD_T:g} mm plastic, {PLATE_L:.0f} x {BOARD_Y1 - BOARD_Y0:.0f} mm, "
-                                           f"with a {PLATE_W:.1f} mm channel {PLATE_T:g} mm deep."),
+        KitPart("base", base(), "board", color=BOARD_COL, filament="board", printed=False,
+                explode=(0, 0, -90), notes=f"{BOARD_T:g} mm HDPE, {PLATE_L:.1f} x {BOARD_Y1 - BOARD_Y0:.0f} mm."),
+        KitPart("rail", rail(), "board", color=BOARD_COL, filament="board", printed=False,
+                explode=(0, 0, -55), notes=f"{BOARD_T:g} mm HDPE, {PLATE_L:.1f} x {BOARD_Y1 - RAIL_Y0:.0f} mm, "
+                                           "screwed to the base from below. The balls ride on it."),
         KitPart("plate", plate(), "board", color=PLATE_COL, filament="hardware", printed=False,
-                explode=(0, 0, -35), notes="Your diamond plate, 8 x 3 in."),
+                explode=(0, 0, -35), notes=f"Your diamond plate, on {PLATE_SHIM:.1f} mm of double-sided tape."),
         KitPart("jaw", jaw(), "carrier", local=[top, bottom], explode=[(0, 0, 100), (0, 0, 45)],
                 notes="Flat, inner face on the bed. Print 2. PETG."),
         KitPart(f"foot_bar_{angle_deg:g}", bar, "carrier", UPSIDE_DOWN,
