@@ -44,6 +44,21 @@ scrap plywood and wood screws, and skip the separate nyloc pack. Already
 having 608 bearings, 8 mm rod or inserts from other printer projects takes off
 another $8 to $25.
 
+### Wood version
+
+The plywood-and-print version ([WOODWORKING.md](WOODWORKING.md)) uses the
+same hardware, except:
+
+- **Leave out:** the four M5 x 12 tower screws, the two M5 x 10 base-joint
+  screws and their nuts, and the separate mounting board and its wood screws.
+- **Add:** six #8 x 1-1/4 in and two #8 x 1 in flat-head wood screws (about
+  $1 from a hardware-store bin), wood glue, 30-minute epoxy, and a finish.
+  Use 18 mm Baltic birch for the plywood. A 2 x 2 ft project panel costs
+  $15 to $25 and leaves plenty over.
+- **Cut** the threaded rod to 320 mm instead of 310 mm, from the same 1 m rod.
+- **Bits**, if you don't have them: a 22 mm Forstner bit ($8 to $15; a 7/8 inch
+  bit also works) and a 14 mm or 9/16 inch Forstner bit.
+
 ## Hardware from AliExpress
 
 AliExpress sells single orders to individuals, with shipping from China in

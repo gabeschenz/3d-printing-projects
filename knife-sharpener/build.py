@@ -1,6 +1,7 @@
 """Build, check and export the guided-rod knife sharpener.
 
     python build.py              # checks + STL + STEP + drawings + renders + PARTS.md
+    python build.py --variant wood   # the plywood-and-print version, written to wood/
 
 Checks: every printed part is one valid solid that fits the bed; nothing
 overlaps in the assembled sharpener; the stone, holder and rod clear the
@@ -11,7 +12,9 @@ without hitting anything.
     python build.py --no-draw    # skip the (slow) line drawings
     python build.py --no-render  # skip the README renders and animation
 
-Outputs, relative to this file:
+Outputs, relative to this file for the all-printed version and to wood/ for
+the wood version (which also gets docs/base-pattern.svg, a full-size
+drawing of the plywood base, and STLs for its templates and drill guides):
     stl/<part>.stl            one file per printed part, already in print orientation
     step/assembly.step        full assembly with part names and colours
     docs/*.svg                line drawings of the assembly and the exploded view
@@ -25,18 +28,20 @@ from __future__ import annotations
 
 import argparse
 import base64
+import importlib
 import itertools
 import json
+import os
 import sys
 import time
 from pathlib import Path
 
 import numpy as np
-from build123d import Color, Compound, ExportSVG, Pos, export_step, export_stl
-
-import model
+from build123d import Axis, Color, Compound, ExportSVG, LineType, Pos, Polyline, export_step, export_stl
 
 HERE = Path(__file__).parent
+model = None        # imported in main(), after the variant is chosen
+OUT = HERE          # where this variant's outputs go
 PLA_DENSITY = 1.24  # g/cm3
 SOLID_FRACTION = 0.5   # rough share of the solid volume that is plastic at 4 walls / 30% infill
 
@@ -195,7 +200,7 @@ RODS = ("guide_rod", "stone_holder", "stone", "stone_carrier", "stone_slider", "
 
 
 def export_stls(parts):
-    out = HERE / "stl"
+    out = OUT / "stl"
     out.mkdir(exist_ok=True)
     wanted = {f"{p.name}.stl" for p in parts if p.printed}
     for stale in out.glob("*.stl"):          # drop files left over from parts that no longer exist
@@ -278,7 +283,7 @@ def export_viewer(parts, rows):
             "qty": p.qty,
             "printed": p.printed,
             "color": [round(c, 3) for c in p.color],
-            "filament": p.filament if p.printed else "hardware",
+            "filament": p.filament if p.printed or p.filament == "plywood" else "hardware",
             "notes": p.notes,
             "explodes": [[round(v, 3) for v in p.explode_for(i)] for i in range(p.qty)],
             "placements": [_matrix(loc) for loc in p.placements],
@@ -289,9 +294,9 @@ def export_viewer(parts, rows):
             entry["bed"] = [round(x) for x in size]
             entry["grams"] = round(vol * PLA_DENSITY * SOLID_FRACTION)
         out.append(entry)
-    (HERE / "viewer").mkdir(exist_ok=True)
+    (OUT / "viewer").mkdir(parents=True, exist_ok=True)
     lines = ",\n".join(json.dumps(e, separators=(",", ":")) for e in out)   # one part per line
-    (HERE / "viewer" / "parts.json").write_text("[\n" + lines + "\n]\n")
+    (OUT / "viewer" / "parts.json").write_text("[\n" + lines + "\n]\n")
     return sum(e["mesh"]["triangles"] for e in out)
 
 
@@ -315,15 +320,71 @@ PAGE_HEAD = """<!doctype html>
 PAGE_BODY_STARTS_AT = '<div class="wrap">'
 
 
+# Text changes that turn the viewer page into the wood version's page.
+WOOD_PAGE_SWAPS = [
+    ("<title>Guided Knife Sharpener Print Kit</title>", "<title>Guided Knife Sharpener, Plywood and Print</title>"),
+    ('<b id="f-size">157 x 254 mm</b> base, 317 mm tall', '<b id="f-size">162 x 259 mm</b> plywood base, 325 mm tall'),
+    ("<h1>Guided Knife Sharpener Print Kit</h1>", "<h1>Guided Knife Sharpener, Plywood and Print</h1>"),
+    ("Printed parts plus steel rod, bearings and a handful of screws;",
+     "This version has a plywood base and tower, printed parts for everything that needs a precise fit, "
+     "and steel rod, bearings and a handful of screws;"),
+    ("<h2>What you need besides filament</h2>", "<h2>What you need besides filament</h2>\n      <ul>\n"
+     "        <li>18 mm Baltic birch plywood, about 300 x 400 mm, wood glue, 5-minute epoxy, "
+     "six #8 x 1-1/4 in and two #8 x 1 in flat-head wood screws. Tools: router with a flush-trim bit, "
+     "22 mm and 14 mm Forstner bits, 8 mm drill. See WOODWORKING.md.</li>\n      </ul>"),
+    ("<li>M5 screws: 2 button head x 20 with nuts (jaws), 1 set screw x 10 (jaw levelling), 2 socket head x 12 "
+     "(pitch axis), 4 set screws x 8 (zero stops), 1 socket head x 25 with a nyloc nut (yaw axis), 1 hex x 12 "
+     "with a nut (carriage lock knob), 4 socket head x 12 (tower), 2 socket head x 10 with nuts (base joint).</li>",
+     "<li>M5 screws: 2 button head x 20 with nuts (jaws), 1 set screw x 10 (jaw levelling), 2 socket head x 12 "
+     "(pitch axis), 4 set screws x 8 (zero stops), 1 socket head x 25 with a nyloc nut (yaw axis), 1 hex x 12 "
+     "with a nut (carriage lock knob).</li>"),
+    ("<li>A board to screw the base to, about 300 x 400 mm of 18 mm plywood.</li>\n", ""),
+    ("M8 threaded rod, 310 mm,", "M8 threaded rod, {rod} mm,"),
+    ("meta.textContent = part.printed ? part.filament + ' filament' : 'hardware, not printed';",
+     "meta.textContent = part.printed ? part.filament + ' filament' : "
+     "(part.filament === 'plywood' ? 'plywood, cut and routed' : 'hardware, not printed');"),
+]
+
+
 def write_viewer_page():
     """Write viewer/index.html, a standalone copy of the viewer page."""
     fragment = (HERE / "viewer" / "page.html").read_text()
+    if model.IS_WOOD:
+        for old, new in WOOD_PAGE_SWAPS:
+            if old not in fragment:
+                raise ValueError(f"viewer/page.html no longer contains: {old[:60]}")
+            fragment = fragment.replace(old, new.replace("{rod}", str(model.THREADED_ROD_LEN)))
     cut = fragment.index(PAGE_BODY_STARTS_AT)   # title, fonts and styles come before this and belong in <head>
     page = PAGE_HEAD + fragment[:cut].rstrip() + "\n</head>\n<body>\n" + fragment[cut:].rstrip() + "\n</body>\n</html>\n"
-    (HERE / "viewer" / "index.html").write_text(page)
+    (OUT / "viewer" / "index.html").write_text(page)
 
 
-def write_parts_md(rows):
+def write_base_pattern(path):
+    """Full-size drawing of the plywood base: outline, holes, and where the tower and column block go.
+
+    Print it at 100% (no "fit to page"), check the 100 mm bar with a rule,
+    spray-glue it to the plywood, then cut and drill through it.
+    """
+    base = model.plywood_base()
+    top = Pos(0, 0, -model.BASE_T) * base.faces().sort_by(Axis.Z)[-1]
+    x0 = -model.TOWER_FOOT_HALF_X
+    tower = Polyline((x0, model.TOWER_Y0), (-x0, model.TOWER_Y0), (-x0, model.TOWER_Y1), (x0, model.TOWER_Y1),
+                     close=True)
+    bx0, bx1, by0, by1 = model.BLOCK_OUTLINE
+    block = Polyline((bx0, by0), (bx1, by0), (bx1, by1), (bx0, by1), close=True)
+    bb = top.bounding_box()
+    bar_y = bb.min.Y - 12
+    bar = Polyline((bb.min.X, bar_y + 3), (bb.min.X, bar_y), (bb.min.X + 100, bar_y), (bb.min.X + 100, bar_y + 3))
+    svg = ExportSVG(scale=1.0, margin=10)
+    svg.add_layer("cut", line_weight=0.3)
+    svg.add_layer("place", line_weight=0.2, line_type=LineType.DASHED)
+    svg.add_shape(top.edges(), layer="cut")
+    svg.add_shape([tower, block], layer="place")
+    svg.add_shape(bar, layer="cut")
+    svg.write(str(path))
+
+
+def write_parts_md(rows, jig_rows=(), parts=()):
     lines = [
         "# Print list",
         "",
@@ -341,8 +402,22 @@ def write_parts_md(rows):
             f"| `stl/{p.name}.stl` | {p.qty} | {p.filament} | {size[0]:.0f} x {size[1]:.0f} | {size[2]:.0f} "
             f"| {grams:.0f} | {p.notes} |"
         )
-    lines += ["", f"Estimated plastic in total: about {total:.0f} g.", ""]
-    (HERE / "PARTS.md").write_text("\n".join(lines))
+    if jig_rows:
+        lines += ["", "## Templates and drill guides", "",
+                  "Printed once and reused. Not part of the sharpener; see WOODWORKING.md.", "",
+                  "| File | Size on bed (mm) | Height (mm) | Plastic (g) | Orientation and use |", "|---|---|---|---|---|"]
+        for p, size, vol, _ in jig_rows:
+            grams = vol * PLA_DENSITY * SOLID_FRACTION
+            lines.append(f"| `stl/{p.name}.stl` | {size[0]:.0f} x {size[1]:.0f} | {size[2]:.0f} | {grams:.0f} | {p.notes} |")
+    wood = [p for p in parts if getattr(p, "filament", "") == "plywood"]
+    if wood:
+        lines += ["", "## Plywood parts", "", "| Part | Size (mm) | Notes |", "|---|---|---|"]
+        for p in wood:
+            bb = p.solid.bounding_box()
+            lines.append(f"| {p.name.replace('_', ' ')} | {bb.max.X - bb.min.X:.0f} x {bb.max.Y - bb.min.Y:.0f} "
+                         f"x {bb.max.Z - bb.min.Z:.0f} | {p.notes} |")
+    lines += ["", f"Estimated plastic in total, sharpener only: about {total:.0f} g.", ""]
+    (OUT / "PARTS.md").write_text("\n".join(lines))
 
 
 def main():
@@ -350,14 +425,26 @@ def main():
     ap.add_argument("--no-draw", action="store_true")
     ap.add_argument("--no-export", action="store_true")
     ap.add_argument("--no-render", action="store_true")
+    ap.add_argument("--variant", choices=("printed", "wood"), default="printed",
+                    help="printed: the all-printed sharpener (default); wood: plywood base and tower, in wood/")
     args = ap.parse_args()
+
+    global model, OUT
+    os.environ["SHARPENER_VARIANT"] = args.variant
+    model = importlib.import_module("model")
+    OUT = HERE / "wood" if model.IS_WOOD else HERE
+    OUT.mkdir(exist_ok=True)
+    print(f"variant: {args.variant}, writing to {OUT.relative_to(HERE) if OUT != HERE else '.'}/")
 
     t0 = time.time()
     parts = model.build_parts()
     print(f"built {len(parts)} part types in {time.time() - t0:.1f}s")
 
     ok, rows = check_parts(parts)
-    for p, size, vol, problems in rows:
+    jigs = model.build_jigs()
+    jig_ok, jig_rows = check_parts(jigs)
+    ok &= jig_ok
+    for p, size, vol, problems in rows + jig_rows:
         flag = "OK  " if not problems else "FAIL"
         print(f"  {flag} {p.name:16s} x{p.qty:<2d} {size[0]:6.1f} x {size[1]:6.1f} x {size[2]:6.1f} mm  "
               f"{vol:6.1f} cm3  {', '.join(problems)}")
@@ -389,17 +476,19 @@ def main():
           f"{bb.max.Z - bb.min.Z:.0f} tall mm")
 
     if not args.no_export:
-        export_stls(parts)
-        (HERE / "step").mkdir(exist_ok=True)
-        export_step(asm, str(HERE / "step" / "assembly.step"))
-        write_parts_md(rows)
+        export_stls(parts + jigs)
+        (OUT / "step").mkdir(exist_ok=True)
+        export_step(asm, str(OUT / "step" / "assembly.step"))
+        write_parts_md(rows, jig_rows, parts)
         tris = export_viewer(parts, rows)
         write_viewer_page()
         print(f"wrote stl/, step/assembly.step, PARTS.md, viewer/index.html, viewer/parts.json ({tris} triangles)")
 
     if not args.no_draw:
-        docs = HERE / "docs"
+        docs = OUT / "docs"
         docs.mkdir(exist_ok=True)
+        if model.IS_WOOD:
+            write_base_pattern(docs / "base-pattern.svg")
         centre = (0, -20, 150)
         t1 = time.time()
         draw(asm, docs / "side.svg", (2000, -20, 150), centre)
@@ -413,7 +502,7 @@ def main():
         t2 = time.time()
         try:
             import render
-            written = render.render_all()
+            written = render.render_all(OUT / "viewer", OUT / "docs")
             print(f"wrote {len(written)} renders, including the pull-apart animation, in {time.time() - t2:.1f}s")
         except ImportError as err:
             print(f"renders NOT updated: {err.name} is not installed (pip install -r requirements-render.txt)")

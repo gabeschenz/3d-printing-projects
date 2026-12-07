@@ -93,20 +93,21 @@ def _write_gif(frames, path):
                       loop=0, optimize=True, disposal=1)
 
 
-def render_all():
+def render_all(viewer=VIEWER, docs=DOCS):
     """Write the stills and the pull-apart animation.  Returns the files written."""
+    viewer, docs = Path(viewer), Path(docs)
     from PIL import Image
     from playwright.sync_api import sync_playwright
 
     for needed in ("index.html", "parts.json"):
-        if not (VIEWER / needed).exists():
+        if not (viewer / needed).exists():
             raise FileNotFoundError(f"viewer/{needed} is missing; run build.py first")
-    DOCS.mkdir(exist_ok=True)
+    docs.mkdir(exist_ok=True)
     three_dir = os.environ.get("THREE_DIR")
     chromium = os.environ.get("CHROMIUM_PATH")
 
     server = http.server.ThreadingHTTPServer(
-        ("127.0.0.1", 0), functools.partial(_QuietHandler, directory=str(VIEWER)))
+        ("127.0.0.1", 0), functools.partial(_QuietHandler, directory=str(viewer)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     written = []
     try:
@@ -132,8 +133,8 @@ def render_all():
 
             for name, view, apart in STILLS:
                 page.evaluate("([v, t]) => { kitViewer.explode(t); kitViewer.view(v); }", [view, apart])
-                stage.screenshot(path=str(DOCS / name))
-                written.append(DOCS / name)
+                stage.screenshot(path=str(docs / name))
+                written.append(docs / name)
 
             # Frame the camera on the fully open prop and hold it there, so
             # the parts move and the viewpoint does not.
@@ -143,13 +144,15 @@ def render_all():
                 page.evaluate("t => kitViewer.explode(t)", apart)
                 frames.append(Image.open(io.BytesIO(stage.screenshot())).convert("RGB"))
             browser.close()
-        _write_gif(frames, DOCS / "pull-apart.gif")
-        written.append(DOCS / "pull-apart.gif")
+        _write_gif(frames, docs / "pull-apart.gif")
+        written.append(docs / "pull-apart.gif")
     finally:
         server.shutdown()
     return written
 
 
 if __name__ == "__main__":
-    for path in render_all():
+    import sys
+    which = HERE / sys.argv[1] if len(sys.argv) > 1 else HERE     # python render.py wood
+    for path in render_all(which / "viewer", which / "docs"):
         print(f"wrote {path.relative_to(HERE)}")

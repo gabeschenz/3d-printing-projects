@@ -23,4 +23,4 @@ Plastic is a rough estimate at 4 walls and 30% infill.
 | `stl/knob.stl` | 1 | orange | 15 x 15 | 14 | 1 | Flat, hex pocket up. |
 | `stl/stone_carrier.stl` | 1 | black | 160 x 25 | 6 | 13 | Recess down on a smooth bed (glass or smooth PEI) for the flattest face. Print one per plate. |
 
-Estimated plastic in total: about 500 g.
+Estimated plastic in total, sharpener only: about 500 g.

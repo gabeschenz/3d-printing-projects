@@ -20,11 +20,18 @@ Every printed part is modelled in a local frame.  Each copy of a part
 belongs to a *group* (base, tower, clamp, carriage, fork, sleeve, rod) and
 the group is placed by `group_locations()` for a given sharpening pose.
 That lets build.py check the whole range of motion, not just one position.
+
+Two versions share this file.  SHARPENER_VARIANT=printed (the default) is
+the all-printed sharpener.  SHARPENER_VARIANT=wood swaps the base, column
+block and tower for 18 mm plywood parts, adds a small printed block for the
+index plunger, and adds printed router templates and drill guides
+(`build_jigs()`).  Everything above the base is the same in both.
 """
 
 from __future__ import annotations
 
 import math
+import os
 from dataclasses import dataclass, field
 
 from build123d import (
@@ -51,6 +58,21 @@ from build123d import (
 # --------------------------------------------------------------------------
 # Parameters
 # --------------------------------------------------------------------------
+
+VARIANT = os.environ.get("SHARPENER_VARIANT", "printed")
+if VARIANT not in ("printed", "wood"):
+    raise ValueError(f"SHARPENER_VARIANT must be 'printed' or 'wood', not {VARIANT!r}")
+IS_WOOD = VARIANT == "wood"
+
+# Plywood, for the wood version.  Measure your sheet and set PLY_T to it:
+# "18 mm" Baltic birch is usually 17.5 to 18.  The tower is two layers.
+PLY_T = 18.0
+# Bearing holes in the plywood tower.  22 mm Forstner bit; drill a test hole
+# in scrap and set this to what the bit really cuts.  A loose hole is fine:
+# the bearings are set in epoxy with the axle holding them in line.
+WOOD_BEARING_HOLE = 22.0
+WOOD_SCREW_PILOT_R = 1.6      # #8 wood screw pilot in birch plywood
+WOOD_SCREW_CLEAR_R = 2.3      # #8 clearance
 
 # Printer envelope the parts are sized for.
 BED_X, BED_Y, BED_Z = 220.0, 220.0, 250.0
@@ -111,7 +133,7 @@ EAR_X1 = PLUNGER_X0 + PLUNGER_THREAD_L - 4.0     # the plunger's lock nut sits o
 EAR_Z0, EAR_Z1 = Z_AX - 9.0, Z_AX + 9.0
 
 # Tower that carries the clamp bearings.
-TOWER_Y0, TOWER_Y1 = -37.0, 0.0
+TOWER_Y0, TOWER_Y1 = (-2 * PLY_T if IS_WOOD else -37.0), 0.0
 TOWER_HALF_X = 16.0     # the top is kept low so shallow angles clear it
 BASE_T = 10.0
 FOOT_Z0 = BASE_T - 4.0   # the tower foot sits in a 4 mm pocket in the base
@@ -128,7 +150,10 @@ SMOOTH_Y = -162.0        # 8 mm smooth rod
 SCREW_Y = -190.0         # M8 threaded rod that sets the height
 COL_TOP = 300.5          # top of the 300 mm smooth rod, which stands on the board
 CAP_Z0, CAP_Z1 = 288.0, 304.0
-BOSS_Z1 = 40.0
+BOSS_Z1 = BASE_T + PLY_T if IS_WOOD else 40.0    # top of the boss the column stands in
+BASE_Z0 = BASE_T - PLY_T if IS_WOOD else 0.0     # underside of the base (the plywood base is the board)
+ROD_Z0 = BASE_Z0 + 1.0                        # bottom of the threaded rod, in a nut under the base
+THREADED_ROD_LEN = round((CAP_Z1 + 7.0 - ROD_Z0) / 10.0) * 10
 # Heights below the pivot point.
 FORK_TOP = -34.0
 FORK_BOT = -42.0
@@ -305,7 +330,153 @@ def smooth_rod():
 
 
 def threaded_rod():
-    return zcyl(ROD_R - 0.01, 1.0, CAP_Z1 + 7.0, COL_X, SCREW_Y)
+    return zcyl(ROD_R - 0.01, ROD_Z0, CAP_Z1 + 7.0, COL_X, SCREW_Y)
+
+
+# --------------------------------------------------------------------------
+# Wood version: plywood base, column block and tower, printed plunger block
+# --------------------------------------------------------------------------
+
+# One plywood panel replaces both printed base halves and the board they
+# were screwed to.  Its top is at the same height as the printed base, so
+# nothing above it moves.
+WOOD_OUTLINE = [(-62, 44), (62, 44), (62, -60), (100, -125), (100, -215),
+                (35, -215), (-30, -150), (-30, -70), (-62, -45)]
+WOOD_CORNER_R = 8.0
+# #8 wood screws up through the base: four into the tower (one per layer at
+# each end, away from the glue line) and two into the column block.
+TOWER_WOOD_SCREWS = [(sx * 32.0, y) for sx in (-1, 1) for y in (TOWER_Y0 / 4, TOWER_Y0 * 3 / 4)]
+BLOCK_WOOD_SCREWS = [(COL_X - 10, (SMOOTH_Y + SCREW_Y) / 2), (COL_X + 10, (SMOOTH_Y + SCREW_Y) / 2)]
+WOOD_FEET = [(-50, 32), (50, 32), (-18, -140), (88, -203)]
+BLOCK_OUTLINE = (COL_X - 16, COL_X + 16, SCREW_Y - 14, SMOOTH_Y + 14)
+# Side profile of the tower (X, Z): wide on the base, 32 mm wide at the top
+# like the printed tower, so the rod still clears it at low angles.
+TOWER_FOOT_HALF_X = 45.0
+TOWER_PROFILE = [(-TOWER_FOOT_HALF_X, BASE_T), (TOWER_FOOT_HALF_X, BASE_T), (TOWER_FOOT_HALF_X, BASE_T + 20),
+                 (TOWER_HALF_X, Z_AX - 35), (TOWER_HALF_X, Z_AX), (-TOWER_HALF_X, Z_AX),
+                 (-TOWER_HALF_X, Z_AX - 35), (-TOWER_FOOT_HALF_X, BASE_T + 20)]
+# The plunger block screws to the tower's +X face with two #8 x 1 in screws.
+PB_Z0 = Z_AX - 26.0
+PB_SCREW_Z = Z_AX - 18.0
+PB_SCREWS_Y = (TOWER_Y0 / 4, TOWER_Y0 * 3 / 4)
+
+
+def _countersink_below(x, y, z_bottom):
+    return Pos(x, y, z_bottom - 0.5 + 1.5) * Cone(5.1, 2.3, 3.0)
+
+
+def plywood_base():
+    b = prism_xy(fillet(poly(*WOOD_OUTLINE).vertices(), WOOD_CORNER_R), BASE_Z0, BASE_T)
+    b -= zcyl(ROD_R, BASE_Z0 - 1, BASE_T + 1, COL_X, SMOOTH_Y)            # 8 mm drill, rod pressed in
+    b -= zcyl(M8_CLEAR_R, BASE_Z0 - 1, BASE_T + 1, COL_X, SCREW_Y)
+    b -= hex_z(M8_NUT_AF, BASE_Z0 - 1, BASE_Z0 + 7.0, COL_X, SCREW_Y)     # nut set in epoxy underneath
+    for x, y in TOWER_WOOD_SCREWS + BLOCK_WOOD_SCREWS:
+        b -= zcyl(WOOD_SCREW_CLEAR_R, BASE_Z0 - 1, BASE_T + 1, x, y) + _countersink_below(x, y, BASE_Z0)
+    return b
+
+
+def column_block():
+    """One layer of plywood glued and screwed to the base; the column rods go through both."""
+    b = rounded_box(*BLOCK_OUTLINE, BASE_T, BOSS_Z1, 6)
+    b -= zcyl(ROD_R, BASE_T - 1, BOSS_Z1 + 1, COL_X, SMOOTH_Y)
+    b -= zcyl(M8_CLEAR_R, BASE_T - 1, BOSS_Z1 + 1, COL_X, SCREW_Y)
+    for x, y in BLOCK_WOOD_SCREWS:
+        b -= zcyl(WOOD_SCREW_PILOT_R, BASE_T - 1, BOSS_Z1 - 3, x, y)
+    return b
+
+
+def wood_tower():
+    """Two layers of plywood glued face to face, faces square to the clamp axle."""
+    t = prism_xz(poly(*TOWER_PROFILE), TOWER_Y0, TOWER_Y1)
+    t += ycyl(TOWER_HALF_X, TOWER_Y0, TOWER_Y1, z=Z_AX)
+    r = WOOD_BEARING_HOLE / 2
+    t -= ycyl(r, -BEARING_W, 1, z=Z_AX)                                   # Forstner, 7 mm deep, each face
+    t -= ycyl(r, TOWER_Y0 - 1, TOWER_Y0 + BEARING_W, z=Z_AX)
+    t -= ycyl(7.0, TOWER_Y0 + 1, -1, z=Z_AX)                              # 14 mm through for the spacer
+    for x, y in TOWER_WOOD_SCREWS:
+        t -= zcyl(WOOD_SCREW_PILOT_R, BASE_T - 1, BASE_T + 22, x, y)
+    for y in PB_SCREWS_Y:
+        t -= xcyl(WOOD_SCREW_PILOT_R, TOWER_HALF_X - 16, TOWER_HALF_X + 1, y, PB_SCREW_Z)
+    return t
+
+
+def plunger_block():
+    """Printed block on the side of the plywood tower that carries the index plunger.
+
+    The front part is the same as the ear on the printed tower; the rear part
+    reaches down past the bearing so its two screws miss the bearing holes.
+    """
+    t = box(TOWER_HALF_X, EAR_X1, TOWER_Y0, PLUNGER_Y + 6.5, EAR_Z0, EAR_Z1)
+    t += box(TOWER_HALF_X, EAR_X1, TOWER_Y0, TOWER_Y1, PB_Z0, EAR_Z1)
+    t -= xcyl(4.1, PLUNGER_X0 - 1, EAR_X1 + 1, PLUNGER_Y, Z_AX)
+    nut_x = PLUNGER_X0 + 3.0
+    t -= prism_yz(Pos(PLUNGER_Y, Z_AX) * RegularPolygon(M8_NUT_AF / 2, 6, major_radius=False, rotation=30),
+                  nut_x, nut_x + 6.8)
+    t -= box(nut_x, nut_x + 6.8, PLUNGER_Y - M8_NUT_AF / 2, PLUNGER_Y + M8_NUT_AF / 2, Z_AX, EAR_Z1 + 1)
+    for y in PB_SCREWS_Y:
+        t -= xcyl(WOOD_SCREW_CLEAR_R, TOWER_HALF_X - 1, EAR_X1 + 1, y, PB_SCREW_Z)
+        t -= Pos(EAR_X1 - 1.3, y, PB_SCREW_Z) * Rot(0, 90, 0) * Cone(2.3, 4.8, 2.6)
+    return t
+
+
+def wood_screw(length):
+    """#8 flat-head wood screw, pointing +Z from its head at Z=0."""
+    r = WOOD_SCREW_PILOT_R - 0.05          # drawn at the pilot size: the thread cuts into the wood
+    s = Cone(4.4, r, 2.6, align=None)
+    s += Pos(0, 0, 2.6) * Cylinder(r, length - 2.6, align=None)
+    return s
+
+
+# --------------------------------------------------------------------------
+# Wood version: router templates and drill guides (printed, not assembled)
+# --------------------------------------------------------------------------
+
+TEMPLATE_T = 6.0          # thick enough for a flush-trim bit's bearing to ride on
+MARK_R = 1.5              # 3 mm holes for an awl or a 3 mm pilot drill
+
+
+def tower_template():
+    """Router template for one tower layer, drawn flat (X, Y = tower X, Z).
+
+    Tape it to a blank cut 2 to 3 mm oversize and trim with a flush-trim bit.
+    The marking holes give the bearing centre and the base screw pilots.
+    """
+    prof = [(x, z) for x, z in TOWER_PROFILE]
+    t = prism_xy(poly(*prof), 0, TEMPLATE_T)
+    t += zcyl(TOWER_HALF_X, 0, TEMPLATE_T, 0, Z_AX)
+    t -= zcyl(MARK_R, -1, TEMPLATE_T + 1, 0, Z_AX)
+    # Handle: a grip slot so fingers stay off the bit.
+    t -= rounded_box(-20, 20, BASE_T + 30, BASE_T + 45, -1, TEMPLATE_T + 1, 7)
+    return t
+
+
+def column_drill_guide():
+    """Drill guide that sits flush on the column block and keeps both column holes square.
+
+    Its outline matches the block, so it is also the template for the block.
+    Clamp it on the glued-up block and base, and drill 8 mm through both.
+    """
+    h = 40.0
+    g = rounded_box(*BLOCK_OUTLINE, 0, h, 6)
+    g -= zcyl(ROD_R + 0.1, -1, h + 1, COL_X, SMOOTH_Y)
+    g -= zcyl(ROD_R + 0.1, -1, h + 1, COL_X, SCREW_Y)      # 8 mm here too, opened to 8.5 mm after
+    # Lip that hooks over the back edge of the block, so the guide cannot slide.
+    g += box(BLOCK_OUTLINE[0], BLOCK_OUTLINE[1], BLOCK_OUTLINE[2] - 4, BLOCK_OUTLINE[2], -PLY_T + 2, h)
+    return g
+
+
+def tower_drill_guide():
+    """Forstner guide for the bearing holes: a ring that sits on a tower layer's face.
+
+    Locates the bit on the template's centre mark and keeps it square when
+    drilling by hand.  On a drill press it is not needed.
+    """
+    h = 30.0
+    r = WOOD_BEARING_HOLE / 2 + 0.25
+    g = zcyl(r + 10, 0, h) - zcyl(r, -1, h + 1)
+    # Two flats that line up with the layer's sides at the top of the tower.
+    g -= box(TOWER_HALF_X, 60, -60, 60, -1, h + 1) + box(-60, -TOWER_HALF_X, -60, 60, -1, h + 1)
+    return g
 
 
 # --------------------------------------------------------------------------
@@ -818,10 +989,55 @@ def build_parts():
         KitPart("knife", knife(), "clamp", **{**hw, "color": STEEL}, explode=(0, 120, 0),
                 notes="8 inch chef's knife, for reference."),
     ]
+    if IS_WOOD:
+        parts = _wood_swap(parts, hw)
     locs, _, _ = pose(**NOMINAL)
     for p in parts:
         p.placements = p.place(locs)
     return parts
+
+
+def _wood_swap(parts, hw):
+    """Replace the printed base and tower with the plywood parts."""
+    ply = dict(color=WOOD, filament="plywood", printed=False)
+    wood = {
+        "base_front": KitPart("plywood_base", plywood_base(), "base", **ply, explode=(0, 0, -60),
+                              notes=f"{PLY_T:g} mm plywood. Cut to the full-size drawing."),
+        "base_rear": KitPart("column_block", column_block(), "base", **ply, explode=(0, 0, -25),
+                             notes=f"{PLY_T:g} mm plywood, glued and screwed to the base."),
+        "tower": KitPart("tower", wood_tower(), "tower", **ply, explode=(0, -40, -10),
+                         notes=f"Two layers of {PLY_T:g} mm plywood, glued face to face. Cut with the tower template."),
+    }
+    out = [wood.get(p.name, p) for p in parts]
+    for p in out:
+        if p.name == "threaded_rod":
+            p.notes = f"M8 threaded rod, {THREADED_ROD_LEN} mm, with a nut at each end."
+    up = Rot(180, 0, 0)
+    out += [
+        KitPart("plunger_block", plunger_block(), "tower", X_DOWN, explode=(60, 0, 0),
+                notes="Outer face on the bed. Screws to the side of the tower."),
+        KitPart("tower_screw", wood_screw(32.0), "base", **hw, explode=(0, 0, -100),
+                local=[Pos(x, y, BASE_Z0) for x, y in TOWER_WOOD_SCREWS + BLOCK_WOOD_SCREWS],
+                notes="#8 x 1-1/4 in flat-head wood screw. Buy 6."),
+        KitPart("block_screw", wood_screw(25.0), "tower", **hw, explode=(90, 0, 0),
+                local=[Pos(EAR_X1, y, PB_SCREW_Z) * Rot(0, -90, 0) for y in PB_SCREWS_Y],
+                notes="#8 x 1 in flat-head wood screw. Buy 2."),
+    ]
+    return out
+
+
+def build_jigs():
+    """Printed router templates and drill guides for the wood version, as KitParts with no placement."""
+    if not IS_WOOD:
+        return []
+    return [
+        KitPart("tower_template", tower_template(), "jig", AS_IS,
+                notes="Flat. Router template for both tower layers; the hole marks the bearing centre."),
+        KitPart("tower_drill_guide", tower_drill_guide(), "jig", AS_IS,
+                notes="Flat. Keeps the 22 mm Forstner bit square when drilling by hand."),
+        KitPart("column_drill_guide", column_drill_guide(), "jig", UPSIDE_DOWN,
+                notes="Top face on the bed. Drill guide for both column holes, and the block's outline."),
+    ]
 
 
 # Groups that move while sharpening, and the ones they must clear.

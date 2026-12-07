@@ -29,6 +29,18 @@ How it comes apart (there is an [interactive version](viewer/) with a slider):
 | Printer | any bed of 220 x 220 mm or larger |
 | Supports | none |
 
+## Two versions
+
+- **All printed** (this page). Every structural part is printed. You need
+  only a printer, a soldering iron for the inserts, and a board to mount it on.
+- **Plywood and print** ([WOODWORKING.md](WOODWORKING.md)). The base, column
+  block and tower are 18 mm plywood, cut with printed router templates and
+  drill guides. Everything that needs a precise fit is still printed. It
+  takes about half the plastic and printer time and is stiffer, but needs a
+  router and Forstner bits. Its files are in [`wood/`](wood/).
+
+Both are built from the same `model.py` and pass the same checks.
+
 ## How it works
 
 ![Exploded view](docs/render-exploded.png)
@@ -218,7 +230,8 @@ Screw the base to a board, and clamp the board to the bench when you use the
 sharpener. A printed base weighs far less than the steel bases on commercial
 systems. You press down on the stone in front of the clamp, which would tip
 an unmounted base forward. A board of about 300 x 400 mm under the base also
-keeps the column and clamp square to each other.
+keeps the column and clamp square to each other. (In the wood version, the
+plywood base is the board.)
 
 ## Setting the zero stops (once)
 
@@ -285,6 +298,7 @@ pip install -r requirements.txt
 python build.py              # checks, STL, STEP, drawings, viewer data, renders, PARTS.md
 python build.py --no-draw    # skip the line drawings, which take the longest
 python build.py --no-render  # skip the renders and the pull-apart animation
+python build.py --variant wood   # the plywood-and-print version, written to wood/
 ```
 
 A full build takes about two minutes. `build.py` exits with an error if any of
@@ -324,6 +338,8 @@ Parameters worth knowing about, all at the top of `model.py`:
 | `PLUNGER_*`, `STOP_X` | GN 817-4-6 | Plunger thread length, pin size and stroke, and where the stop screws bear on the pin. Change them for a different plunger |
 | `INSERT_R`, `INSERT_L` | 3.2, 7 | Heat-set insert hole: 6.4 mm across, 7 mm deep |
 | `PLATE_L`, `PLATE_W`, `PLATE_THK` | 150, 20, 2 | Bare plate the printed carrier is cut for |
+| `PLY_T` | 18 | Wood version: measured plywood thickness. The tower is two layers |
+| `WOOD_BEARING_HOLE` | 22 | Wood version: what your Forstner bit actually cuts |
 
 ## What has and has not been checked
 
