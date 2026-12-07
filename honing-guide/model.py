@@ -88,9 +88,10 @@ SHIM_MIN = 0.15
 GRID_H = round(BOARD_T - max(PLATES.values()) - SHIM_MIN, 2)
 PLATE_SHIMS = {name: round(BOARD_T - GRID_H - t, 2) for name, t in PLATES.items()}
 FOOT_H = 12.5 - 8.9         # coarse plate: 12.5 with feet, 8.9 without
-FOOT_D = 20.0               # measure yours; the grid holes and base recesses follow
-FOOT_INSET = 15.0           # foot centre from the plate's end and side
-FOOT_CLEAR = 2.0            # radial clearance round each foot
+FOOT_D = 11.65              # measured
+FOOT_END_INSET = 3.5 + FOOT_D / 2    # foot centre from the plate's end; measured 3.5 +/- 0.25 to the foot's edge
+FOOT_SIDE_INSET = 3.25 + FOOT_D / 2  # foot centre from the plate's side; measured 2.5 to 4 to the foot's edge
+FOOT_HOLE = 16.0            # grid hole and base recess: a 16 mm or 5/8 in Forstner bit
 FOOT_RECESS = 3.0           # depth of the recesses in the base
 GRID_RIB = 6.0
 GRID_FLOOR = 1.0
@@ -237,7 +238,7 @@ def base():
         b -= zcyl(2.3, BASE_Z0 - 1, -BOARD_T + 1, x, y)
         b -= Pos(x, y, BASE_Z0 - 0.5) * Cylinder(5.0, 3.5, align=None)   # counterbore for the head
     for x, y in FEET:
-        b -= zcyl(FOOT_D / 2 + FOOT_CLEAR, -BOARD_T - FOOT_RECESS, -BOARD_T + 1, x, y)
+        b -= zcyl(FOOT_HOLE / 2, -BOARD_T - FOOT_RECESS, -BOARD_T + 1, x, y)
     return b
 
 
@@ -249,7 +250,7 @@ def rail():
     return r
 
 
-FEET = [(sx * (PLATE_L / 2 - FOOT_INSET), y) for sx in (-1, 1) for y in (FOOT_INSET, PLATE_W - FOOT_INSET)]
+FEET = [(sx * (PLATE_L / 2 - FOOT_END_INSET), y) for sx in (-1, 1) for y in (FOOT_SIDE_INSET, PLATE_W - FOOT_SIDE_INSET)]
 
 
 def plate():
@@ -284,7 +285,12 @@ def plate_grid():
             d = ys[j + 1] - (w if j == len(ys) - 2 else w / 2)
             g -= box(a, b, c, d, GRID_Z0 + GRID_FLOOR, GRID_Z1 + 1)
     for x, y in FEET:
-        g -= zcyl(FOOT_D / 2 + FOOT_CLEAR, GRID_Z0 - 1, GRID_Z1 + 1, x, y)
+        # The feet sit so near the corners that a round hole would leave thin
+        # slivers of rib outside it, so each corner is cut away past the foot.
+        g -= zcyl(FOOT_HOLE / 2, GRID_Z0 - 1, GRID_Z1 + 1, x, y)
+        cx = x1 + 1 if x > 0 else x0 - 1
+        cy = y1 + 1 if y > PLATE_W / 2 else y0 - 1
+        g -= box(min(x, cx), max(x, cx), min(y, cy), max(y, cy), GRID_Z0 - 1, GRID_Z1 + 1)
     return g
 
 
