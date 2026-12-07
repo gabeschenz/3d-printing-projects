@@ -80,7 +80,9 @@ Each plate stands on four feet at its corners, and the feet are not all the
 same height, so nothing in this design rests on them. Instead the plate's
 flat body rests on a printed grid: ribs around the edge, one down the middle,
 and five across. The feet hang into holes at the grid's corners and into
-shallow recesses in the base, clear of everything.
+shallow recesses in the base, clear of everything. The feet are 11.65 mm
+across and close to the corners, so the grid's corners are cut away past
+each foot.
 
 The rail is 12.7 mm HDPE, so the plate face has to end up 12.7 mm above the
 base. The grid is 3.4 mm tall, and a thin shim under each plate makes up the
@@ -106,12 +108,10 @@ same height, and you swap plates without adjusting anything.
    in `RAIL_SCREWS` in `model.py`, 70 mm either side of the middle) and drive
    #8 x 3/4 in screws into the rail. HDPE does not take glue, but it holds
    screws well.
-3. Measure your plates' feet. The model assumes round feet about 20 mm
-   across, centred 15 mm in from the end and side. If yours differ, set
-   `FOOT_D` and `FOOT_INSET` in `model.py` and rebuild; the grid holes and
-   base recesses follow. Then print the grid, set it on the base against the
-   rail, and drill a 24 mm (or 1 in) Forstner recess 3 mm deep in the base
-   through each corner hole.
+3. Print the grid, set it on the base against the rail, and drill a 16 mm
+   (or 5/8 in) Forstner recess 3 mm deep in the base through each corner
+   hole. The holes are 16 mm for 11.65 mm feet, which leaves about 2 mm all
+   round, enough for feet that sit anywhere from 2.5 to 4 mm from the side.
 4. Measure the printed grid's height on its ribs. The shim for each plate is
    12.7 mm minus the grid height minus the plate's thickness. Stick the shim
    to the plate's underside, covering most of it so it bears on the ribs
@@ -224,7 +224,7 @@ Parameters worth knowing about, at the top of `model.py`:
 |---|---|---|
 | `BOARD_T` | 12.7 | Thickness of your HDPE |
 | `PLATES`, `PLATE_L`, `PLATE_W` | 9.0 / 8.9 / 8.9 / 9.15, 203.5, 76.3 | Your plates' thicknesses without feet, and size. The grid height and shims are worked out from these |
-| `FOOT_D`, `FOOT_INSET` | 20, 15 | Size and position of the plates' feet. Sets the grid holes and base recesses |
+| `FOOT_D`, `FOOT_END_INSET`, `FOOT_SIDE_INSET`, `FOOT_HOLE` | 11.65, 9.3, 9.1, 16 | Feet size, centre positions from the plate's end and side, and the hole and recess size |
 | `FOOT_ANGLES` | 15, 17, 20, 25 | Which foot bars to make |
 | `BLADE_T` | 2.0 | Blade thickness the bars are drawn for |
 | `BELLY_STEPS` | 0 to 30 by 5 | Belly steps the checks cover |
@@ -237,9 +237,7 @@ Checked by the build: everything in the list above.
 Not checked:
 - Nothing has been printed or built.
 - HDPE can bow, and the model assumes both pieces are flat, the grid
-  prints flat, and every plate is shimmed level with the rail.
-- The size and position of the plates' feet are guesses until you measure
-  them. Check them
+  prints flat, and every plate is shimmed level with the rail. Check them
   with a straightedge.
 - The steel balls slide rather than roll. On plastic that should be smooth,
   but it is untested.
