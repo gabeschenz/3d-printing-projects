@@ -23,8 +23,8 @@ This guide rests on three points:
 - two steel balls under a foot bar, on the rail behind the plate.
 
 The plate sits on a base of 1/2 in HDPE, and a rail of the same HDPE is
-screwed to the base behind it. The rail's top is level with the plate's
-face, so the edge and the balls sit on one flat plane, and the guide can
+screwed to the base behind it. Each plate carries a thin shim that brings it
+to the rail's height, so the rail's top is level with the plate's face, so the edge and the balls sit on one flat plane, and the guide can
 slide across the plate, along it, or turn on it without changing the angle.
 You only have to keep the guide down on the board.
 
@@ -50,9 +50,10 @@ plate.
 | Jaw | 2 | Printed, PETG. The two are the same part |
 | Foot bar | 2 per angle | Printed. One for each jaw. Print the angles you use |
 | Edge stop | 1 | Printed. Sets how far the edge sticks out of the jaws |
-| Base | 1 | 1/2 in (12.7 mm) HDPE, 203.5 x 181 mm |
-| Rail | 1 | 1/2 in HDPE, 203.5 x 104 mm, screwed to the back of the base |
-| Diamond plate | 1 | Your plate, 203.5 x 76.3 x 12.5 mm, taped to the front of the base |
+| Plate stop | 2 | Printed, a left and a right. Hold the plate's front corners |
+| Base | 1 | 1/2 in (12.7 mm) HDPE, 227.5 x 193 mm |
+| Rail | 1 | 1/2 in HDPE, 203.5 x 105 mm, screwed to the back of the base. Also the plate's back fence |
+| Diamond plates | 3 | Your plates, 203.5 x 76.3 mm: coarse 12.5, fine 12.2, extra fine 12.6 mm thick. Each one drops in between the rail and the stops |
 
 The print list with sizes is in [PARTS.md](PARTS.md). The STL files are in
 `stl/`, already turned the way they print, with no supports.
@@ -68,31 +69,54 @@ The print list with sizes is in [PARTS.md](PARTS.md). The STL files are in
 | M4 heat-set insert, 5.7 mm hole | 4 | Foot bar mounts, two in each jaw |
 | M4 x 10 socket head screw | 4 | Foot bars |
 | #8 x 3/4 in flat-head wood screws | 4 | Up through the base into the rail |
-| Thin double-sided tape | | Under the plate; it makes up the 0.2 mm the plate is thinner than the rail |
+| #6 x 1/2 in flat-head wood screws | 4 | Plate stops to the base |
+| Shim material | | For each plate: 0.2 mm coarse, 0.5 mm fine, 0.1 mm extra fine. Brass or steel shim stock, or layers of aluminum or polyester tape (see below) |
 | Digital angle gauge | 1 | To check the angle the first time. You may already have one |
 
 ## Making the base and rail
 
-Your plate (12.5 mm) is almost as thick as the HDPE (12.7 mm), so it can't
-be sunk into a pocket. Instead it sits on top of the base, and the rail,
-cut from the same HDPE, comes up to the same height behind it. The plate is
-0.2 mm thinner than the rail, which is about the thickness of a layer of
-thin double-sided tape.
+Your plates (12.2 to 12.6 mm) are almost as thick as the HDPE (12.7 mm), so
+they can't be sunk into a pocket. Instead the plate sits on top of the base,
+and the rail, cut from the same HDPE, comes up to the same height behind it.
+Each plate is a little thinner than the rail, by a different amount, so each
+gets its own permanent shim underneath:
 
-1. Cut the base 203.5 x 181 mm and the rail 203.5 x 104 mm. Both are the
-   plate's length, so the plate's ends line up with the board's ends, and
-   the knife handle can hang past the end when you sharpen near the heel.
-2. Lay the rail on the back of the base, flush with the back and ends.
-   Drill and countersink four holes up through the base (positions are in
-   `RAIL_SCREWS` in `model.py`, 70 mm either side of the middle) and drive
+| Plate | Thickness | Shim |
+|---|---|---|
+| Coarse | 12.5 mm | 0.2 mm |
+| Fine | 12.2 mm | 0.5 mm |
+| Extra fine | 12.6 mm | 0.1 mm |
+
+Once shimmed, every plate is 12.7 mm, so you swap plates without adjusting
+anything.
+
+1. Cut the base 227.5 x 193 mm and the rail 203.5 x 105 mm. The rail is the
+   plate's length. The base is 12 mm longer at each end and 12 mm deeper at
+   the front, for the plate stops.
+2. Lay the rail on the back of the base, flush with the back, centred end to
+   end. Drill and countersink four holes up through the base (positions are
+   in `RAIL_SCREWS` in `model.py`, 70 mm either side of the middle) and drive
    #8 x 3/4 in screws into the rail. HDPE does not take glue, but it holds
    screws well.
-3. Put the plate on the base in front of the rail, with a 1 mm gap, on
-   double-sided tape.
-4. Lay a straightedge across the plate and the rail. The plate face should
-   be level with the rail within about 0.1 mm. Add or remove a layer of
-   tape to get there. A plate 0.2 mm high or low changes the angle by about
-   0.1 degree, so close is good enough, but it should be even from end to end.
+3. Shim each plate. Stick the shim to the plate's underside, covering most of
+   it, not just the corners, so the plate is supported under the middle.
+   Shim stock under a thin layer of double-sided tape works, as do layers of
+   aluminum foil tape (about 0.08 mm a layer) or polyester tape. Measure the
+   tape you have; thicknesses vary. Allow for the tape that holds the shim on.
+4. Put the coarse plate on the base against the rail. Push the two printed
+   plate stops against its front corners, with their short arms against the
+   ends of the plate, and screw them down with #6 x 1/2 in screws into 7/64 in
+   (2.8 mm) pilots. Leave a sheet of paper's clearance so the plates lift out
+   easily.
+5. Check each plate. Lay a straightedge across the plate and the rail: the
+   plate face should be level with the rail within about 0.1 mm, and even
+   from end to end. Add or peel a layer to get there.
+
+How much it matters: a plate 0.2 mm high changes the angle by about
+0.1 degree. The fine plate without its shim would sit 0.5 mm low and grind
+about 0.3 degree steeper than the coarse plate. That is small, but it would
+mean each grit works a slightly different bevel, and the fine plate would
+have to grind away the coarse plate's edge before it reached the apex.
 
 HDPE is a good surface for the balls: smooth, slippery and kind to them. It
 can bow, though, and a bow in the rail shows up as a change in angle. Check
@@ -178,7 +202,7 @@ Parameters worth knowing about, at the top of `model.py`:
 | Parameter | Default | Effect |
 |---|---|---|
 | `BOARD_T` | 12.7 | Thickness of your HDPE |
-| `PLATE_L`, `PLATE_W`, `PLATE_T` | 203.5, 76.3, 12.5 | Your plate, as measured |
+| `PLATES`, `PLATE_L`, `PLATE_W` | 12.5 / 12.2 / 12.6, 203.5, 76.3 | Your plates' thicknesses and size, as measured. The shims are worked out from these |
 | `FOOT_ANGLES` | 15, 17, 20, 25 | Which foot bars to make |
 | `BLADE_T` | 2.0 | Blade thickness the bars are drawn for |
 | `BELLY_STEPS` | 0 to 30 by 5 | Belly steps the checks cover |
@@ -190,7 +214,8 @@ Checked by the build: everything in the list above.
 
 Not checked:
 - Nothing has been printed or built.
-- HDPE can bow, and the model assumes both pieces are flat. Check them
+- HDPE can bow, and the model assumes both pieces are flat, and every plate
+  shimmed level with the rail. Check them
   with a straightedge.
 - The steel balls slide rather than roll. On plastic that should be smooth,
   but it is untested.

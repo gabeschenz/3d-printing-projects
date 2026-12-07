@@ -5,6 +5,8 @@ Plastic is a rough estimate at 4 walls and 30% infill.
 
 | File | Qty | Size on bed (mm) | Height (mm) | Plastic each (g) | Orientation |
 |---|---|---|---|---|---|
+| `stl/plate_stop_right.stl` | 1 | 40 x 42 | 6 | 2 | Flat. Holds the front corner of the plate at the knife-tip end. |
+| `stl/plate_stop_left.stl` | 1 | 40 x 42 | 6 | 2 | Flat. The mirror image, for the other front corner. |
 | `stl/jaw.stl` | 2 | 120 x 102 | 9 | 56 | Flat, inner face on the bed. Print 2. PETG. |
 | `stl/foot_bar_17.stl` | 2 | 88 x 29 | 23 | 28 | Top face on the bed. One for each jaw. Gives 17 degrees per side. |
 | `stl/foot_bar_15.stl` | 2 | 88 x 29 | 18 | 22 | Top face on the bed. Print 2 (one per jaw). Gives 15 degrees per side. |
@@ -12,4 +14,4 @@ Plastic is a rough estimate at 4 walls and 30% infill.
 | `stl/foot_bar_25.stl` | 2 | 88 x 29 | 41 | 52 | Top face on the bed. Print 2 (one per jaw). Gives 25 degrees per side. |
 | `stl/edge_stop.stl` | 1 | 120 x 135 | 70 | 88 | Floor on the bed. Sets how far the edge sticks out of the jaws. |
 
-Estimated plastic for everything listed: about 478 g. Print only the foot bars for the angles you use.
+Estimated plastic for everything listed: about 482 g. Print only the foot bars for the angles you use.

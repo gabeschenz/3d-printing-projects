@@ -33,6 +33,7 @@ from dataclasses import dataclass, field
 
 from build123d import (
     Box,
+    Cone,
     Cylinder,
     Line,
     Location,
@@ -64,14 +65,24 @@ BED_MARGIN = 7.5
 # base; the plate is a little thinner, and tape under it makes up the rest.
 BOARD_T = 12.7              # measured 12.6 to 12.7 mm
 BOARD_BACK = 105.0          # base behind the plate
-RAIL_GAP = 1.0              # between the plate and the rail
+BOARD_FRONT = 12.0          # base in front of the plate, for the plate stops
+BOARD_END = 12.0            # base past each end of the plate
+RAIL_GAP = 0.3              # the rail is the plate's back fence
 BOARD_CORNER_R = 6.0
 
-# Diamond plate, as measured.
+# Diamond plates, as measured.  They share a footprint; only the thickness
+# differs.  Each one gets a permanent shim on its underside that brings it
+# to BOARD_T, level with the rail, so plates swap without adjusting anything.
+PLATES = {"coarse": 12.5, "fine": 12.2, "extra fine": 12.6}
 PLATE_L = 203.5
 PLATE_W = 76.3
-PLATE_T = 12.5
-PLATE_SHIM = BOARD_T - PLATE_T          # tape under the plate to bring it level with the rail
+PLATE_T = PLATES["coarse"]              # the one drawn
+PLATE_SHIMS = {name: round(BOARD_T - t, 2) for name, t in PLATES.items()}
+
+# Printed stops at the plate's two front corners.  Their tops stay well
+# below the plate face, clear of the knife handle.
+STOP_W = 8.0
+STOP_TOP = -7.0
 
 # Knife used for the checks: an 8 inch chef's knife.
 BLADE_T = 2.0               # thickness where the jaws grip; the foot bars are drawn for this
@@ -187,7 +198,7 @@ def resting_angle(ball_u, ball_v):
 # Board and plate (world frame)
 # --------------------------------------------------------------------------
 
-BOARD_Y0, BOARD_Y1 = 0.0, PLATE_W + BOARD_BACK
+BOARD_Y0, BOARD_Y1 = -BOARD_FRONT, PLATE_W + BOARD_BACK
 RAIL_Y0 = PLATE_W + RAIL_GAP
 BASE_Z0 = -2 * BOARD_T
 RAIL_SCREWS = [(sx * 70.0, RAIL_Y0 + dy) for sx in (-1, 1) for dy in (20.0, 80.0)]
@@ -196,11 +207,15 @@ RAIL_SCREWS = [(sx * 70.0, RAIL_Y0 + dy) for sx in (-1, 1) for dy in (20.0, 80.0
 def base():
     """Bottom piece: the plate sits on its front, the rail on its back.
 
-    The plate is the same length as the base, so the knife handle can hang
-    past the end when the heel is being sharpened.  Four #8 screws come up
-    through it into the rail; HDPE does not glue.
+    The base sits a full plate thickness below the plate face, so it can run
+    past the plate's ends without getting in the way of the knife handle.
+    Four #8 screws come up through it into the rail; HDPE does not glue.
     """
-    b = rounded_box(-PLATE_L / 2, PLATE_L / 2, BOARD_Y0, BOARD_Y1, BASE_Z0, -BOARD_T, BOARD_CORNER_R)
+    half = PLATE_L / 2 + BOARD_END
+    b = rounded_box(-half, half, BOARD_Y0, BOARD_Y1, BASE_Z0, -BOARD_T, BOARD_CORNER_R)
+    for sx in (-1, 1):
+        for x, y in STOP_SCREWS:
+            b -= zcyl(1.3, -BOARD_T - 9, -BOARD_T + 1, sx * x, y)
     for x, y in RAIL_SCREWS:
         b -= zcyl(2.3, BASE_Z0 - 1, -BOARD_T + 1, x, y)
         b -= Pos(x, y, BASE_Z0 - 0.5) * Cylinder(5.0, 3.5, align=None)   # counterbore for the head
@@ -216,7 +231,29 @@ def rail():
 
 
 def plate():
+    """The plate in use, on its shim (not drawn)."""
     return box(-PLATE_L / 2, PLATE_L / 2, 0.05, PLATE_W - 0.05, -PLATE_T, 0)
+
+
+STOP_SCREWS = [(PLATE_L / 2 - 20.0, -STOP_W / 2), (PLATE_L / 2 + STOP_W / 2, 22.0)]
+
+
+def plate_stop(side=1):
+    """L-shaped stop at a front corner of the plate: it holds the front edge and the end.
+
+    side 1 is the +X corner; side -1 is its mirror image.  #6 x 1/2 in flat-head
+    screws hold it to the base; the plate lifts straight out.
+    """
+    x_end = PLATE_L / 2
+    s = box(x_end - 32, x_end + STOP_W, -STOP_W, 0, -BOARD_T, STOP_TOP)
+    s += box(x_end, x_end + STOP_W, -STOP_W, 34, -BOARD_T, STOP_TOP)
+    for x, y in STOP_SCREWS:
+        s -= zcyl(1.9, -BOARD_T - 1, STOP_TOP + 1, x, y)
+        s -= Pos(x, y, STOP_TOP - 1.9) * Cone(1.9, 3.9, 2.0, align=None)     # countersink
+    if side < 0:
+        from build123d import Plane, mirror
+        s = mirror(s, about=Plane.YZ)
+    return s
 
 
 # --------------------------------------------------------------------------
@@ -485,12 +522,17 @@ def build_parts(angle_deg=NOMINAL_ANGLE, alpha_deg=0.0):
     bar = foot_bar(angle_deg)
     parts = [
         KitPart("base", base(), "board", color=BOARD_COL, filament="board", printed=False,
-                explode=(0, 0, -90), notes=f"{BOARD_T:g} mm HDPE, {PLATE_L:.1f} x {BOARD_Y1 - BOARD_Y0:.0f} mm."),
+                explode=(0, 0, -90), notes=f"{BOARD_T:g} mm HDPE, {PLATE_L + 2 * BOARD_END:.1f} x {BOARD_Y1 - BOARD_Y0:.0f} mm."),
         KitPart("rail", rail(), "board", color=BOARD_COL, filament="board", printed=False,
                 explode=(0, 0, -55), notes=f"{BOARD_T:g} mm HDPE, {PLATE_L:.1f} x {BOARD_Y1 - RAIL_Y0:.0f} mm, "
                                            "screwed to the base from below. The balls ride on it."),
         KitPart("plate", plate(), "board", color=PLATE_COL, filament="hardware", printed=False,
-                explode=(0, 0, -35), notes=f"Your diamond plate, on {PLATE_SHIM:.1f} mm of double-sided tape."),
+                explode=(0, 0, -35), notes="Your diamond plate, with its shim underneath: "
+                + ", ".join(f"{n} {t:g} mm thick, {PLATE_SHIMS[n]:.1f} mm shim" for n, t in PLATES.items()) + "."),
+        KitPart("plate_stop_right", plate_stop(1), "board", FLAT, explode=(0, 0, -60),
+                notes="Flat. Holds the front corner of the plate at the knife-tip end."),
+        KitPart("plate_stop_left", plate_stop(-1), "board", FLAT, explode=(0, 0, -60),
+                notes="Flat. The mirror image, for the other front corner."),
         KitPart("jaw", jaw(), "carrier", local=[top, bottom], explode=[(0, 0, 100), (0, 0, 45)],
                 notes="Flat, inner face on the bed. Print 2. PETG."),
         KitPart(f"foot_bar_{angle_deg:g}", bar, "carrier", UPSIDE_DOWN,

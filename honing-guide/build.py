@@ -201,7 +201,7 @@ def carrier_check(parts):
     by = {p.name: p for p in parts}
     locs = {"board": model.Location(), "carrier": model.Location()}
     found = []
-    skip = ("base", "rail", "plate")
+    skip = tuple(p.name for p in parts if p.group == "board")
     for alpha in model.BELLY_STEPS:
         for name in ("knife", "knife_handle"):
             by[name].local = [model.knife_in_carrier(alpha)]
